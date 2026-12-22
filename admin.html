@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Manfredonia Calcio App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            donia: { cyan: '#12AEE6', blue: '#123B8E', lightbg: '#F4F8FC', darkbg: '#0A1628', darkcard: '#10203A' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>body { font-family: 'Inter', system-ui, sans-serif; }</style>
+</head>
+<body class="bg-donia-lightbg text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-gradient-to-r from-donia-blue to-donia-cyan text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white p-0.5 shadow flex items-center justify-center overflow-hidden">
+          <img src="logo-manfredonia.png" alt="Manfredonia" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span style="display:none" class="w-full h-full bg-donia-cyan text-white font-black text-xs items-center justify-center rounded-lg">MC</span>
+        </div>
+        <div>
+          <div class="font-black text-sm sm:text-base leading-tight">Pannello Admin — Manfredonia</div>
+          <div class="text-[11px] text-sky-100">Modifica dati, loghi e scarica <code>data.json</code> per GitHub Pages</div>
+        </div>
+      </div>
+      <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold transition">← Torna all'App</a>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 py-6">
+    <!-- Toast -->
+    <div id="toast" class="fixed top-20 right-4 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold">
+      <span id="toastMsg">Salvato</span>
+    </div>
+
+    <!-- PIN Gate -->
+    <div id="adminPinGate" class="max-w-sm mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center space-y-4 mt-10">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-donia-blue/10 flex items-center justify-center text-donia-blue">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-extrabold text-lg">Area Riservata Admin</h1>
+        <p class="text-xs text-slate-500 mt-1">Inserisci il PIN per gestire risultati, loghi, tabellini e Live.</p>
+      </div>
+      <div class="space-y-2.5">
+        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="••••"
+          class="w-full text-center text-2xl tracking-[0.4em] font-black py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-donia-cyan"
+          onkeydown="if(event.key==='Enter') verifyAdminPin()" />
+        <p id="adminPinError" class="text-xs font-semibold text-rose-500 hidden">PIN errato. Riprova.</p>
+        <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-donia-blue hover:bg-donia-cyan text-white font-bold text-sm transition shadow">Sblocca Pannello</button>
+      </div>
+    </div>
+
+    <!-- Admin Workspace -->
+    <div id="adminWorkspace" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="switchAdminSection('live')" data-asec="live" class="asec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Live &amp; Home</button>
+          <button onclick="switchAdminSection('matches')" data-asec="matches" class="asec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Tabellini &amp; Risultati</button>
+          <button onclick="switchAdminSection('girone')" data-asec="girone" class="asec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Giornate Girone</button>
+          <button onclick="switchAdminSection('standings')" data-asec="standings" class="asec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Classifica</button>
+          <button onclick="switchAdminSection('squad')" data-asec="squad" class="asec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Rosa</button>
+          <button onclick="switchAdminSection('logos')" data-asec="logos" class="asec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Loghi Squadre</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportDataJson()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">⬇ Esporta data.json</button>
+          <label class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow cursor-pointer">
+            ⬆ Importa JSON
+            <input type="file" accept=".json" class="hidden" onchange="importDataJson(event)" />
+          </label>
+          <button onclick="fetchRemoteDataJson(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold" title="Ricarica data.json da GitHub">↻</button>
+        </div>
+      </div>
+      <div id="adminBody" class="p-4 sm:p-5 space-y-4"></div>
+    </div>
+  </main>
+
+  <script>
+    const ADMIN_PIN = '1406';
+    const STORAGE_KEY = 'manfredonia_calcio_app_v2';
+    let adminSection = 'live';
+    let selectedAdminMatchId = 'm1';
+    let selectedAdminGironeRound = 18;
+    let appData = loadData();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return { teamLogos: {}, live: { active: false, title: 'LIVE MATCH', subtitle: '', url: '' }, news: [], matches: [], gironeSchedule: [], standings: { generale: [], casa: [], trasferta: [] }, squad: [] };
+    }
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+    }
+
+    async function fetchRemoteDataJson(showMsg = false) {
+      try {
+        const res = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) {
+          if (showMsg) showToast('Nessun data.json trovato su GitHub (importa o esporta il primo)');
+          return;
+        }
+        appData = await res.json();
+        saveData();
+        renderAdminBody();
+        if (showMsg) showToast('Dati aggiornati da data.json remoto!');
+      } catch (err) {
+        if (showMsg) showToast('Impossibile leggere data.json remoto');
+      }
+    }
+
+    function verifyAdminPin() {
+      const val = document.getElementById('adminPinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        document.getElementById('adminPinGate').classList.add('hidden');
+        document.getElementById('adminWorkspace').classList.remove('hidden');
+        fetchRemoteDataJson(false).finally(() => switchAdminSection('live'));
+      } else {
+        document.getElementById('adminPinError').classList.remove('hidden');
+      }
+    }
+
+    function switchAdminSection(sec) {
+      adminSection = sec;
+      document.querySelectorAll('.asec-btn').forEach(btn => {
+        const active = btn.dataset.asec === sec;
+        btn.className = `asec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          active ? 'bg-donia-blue text-white shadow' : 'bg-white text-slate-600 border border-slate-200'
+        }`;
+      });
+      renderAdminBody();
+    }
+
+    function renderAdminBody() {
+      const body = document.getElementById('adminBody');
+      if (adminSection === 'live') {
+        body.innerHTML = `
+          <div class="bg-slate-50 rounded-xl p-4 space-y-3 border border-slate-200">
+            <h4 class="font-extrabold text-sm">Stato Diretta Live</h4>
+            <label class="flex items-center gap-2.5 text-sm font-bold cursor-pointer">
+              <input id="admLiveActive" type="checkbox" ${appData.live?.active ? 'checked' : ''} class="w-4 h-4 accent-rose-600" />
+              Mostra banner "PARTITA IN CORSO — LIVE NOW" in Home
+            </label>
+            <div class="grid grid-cols-1 gap-2.5 text-xs">
+              <div><label class="font-bold">Titolo Banner Live</label><input id="admLiveTitle" value="${appData.live?.title || ''}" class="w-full mt-1 p-2 rounded-lg border bg-white"/></div>
+              <div><label class="font-bold">URL Diretta Live</label><input id="admLiveUrl" value="${appData.live?.url || ''}" placeholder="https://..." class="w-full mt-1 p-2 rounded-lg border bg-white"/></div>
+            </div>
+            <button onclick="saveAdminLive()" class="px-4 py-2 rounded-lg bg-donia-blue text-white text-xs font-bold">Salva Impostazioni Live</button>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 space-y-3 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-sm">Ultime Notizie &amp; Comunicati</h4>
+              <button onclick="addNewsPrompt()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">+ Aggiungi News</button>
+            </div>
+            <div class="space-y-2">
+              ${(appData.news || []).map(n => `
+                <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-start justify-between gap-2 text-xs">
+                  <div><div class="font-bold">${n.title}</div><div class="text-slate-400">${n.date} · ${n.tag}</div></div>
+                  <button onclick="deleteNews('${n.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-600 font-bold">Elimina</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      } else if (adminSection === 'logos') {
+        const teams = Object.keys(appData.teamLogos || {});
+        body.innerHTML = `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Dopo aver salvato i link dei loghi, clicca <strong>Esporta data.json</strong> in alto e carica il file nella stessa cartella di <code>index.html</code> su GitHub Pages: così si vedranno su tutti i PC e smartphone.</p>
+            <div class="space-y-2 text-xs">
+              ${teams.map((team, idx) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
+                  <div class="col-span-4 font-bold truncate">${team}</div>
+                  <input id="logo-inp-${idx}" value="${appData.teamLogos[team] || ''}" class="col-span-6 p-1.5 rounded-lg border bg-white" />
+                  <button onclick="saveTeamLogo('${team.replace(/'/g, "\\'")}', ${idx})" class="col-span-2 py-1.5 rounded-lg bg-donia-blue text-white font-bold">Salva</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      } else if (adminSection === 'matches') {
+        const m = (appData.matches || []).find(x => x.id === selectedAdminMatchId) || (appData.matches || [])[0];
+        if (!m) { body.innerHTML = `<p class="text-xs text-slate-500">Nessuna partita caricata. Importa prima <code>data.json</code> oppure aprilo dallo stesso dominio di <code>index.html</code>.</p>`; return; }
+        selectedAdminMatchId = m.id;
+        body.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <select onchange="selectedAdminMatchId=this.value; renderAdminBody();" class="flex-1 min-w-[200px] p-2 rounded-lg border text-xs font-bold bg-white">
+              ${appData.matches.map(item => `<option value="${item.id}" ${item.id === selectedAdminMatchId ? 'selected' : ''}>${item.round}ª · ${item.homeTeam} vs ${item.awayTeam} ${item.played ? `(${item.homeScore}-${item.awayScore})` : ''}</option>`).join('')}
+            </select>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3 text-xs">
+            <div class="grid grid-cols-3 gap-2.5 items-end">
+              <div><label class="font-bold">Gol Casa</label><input id="ed-hs" type="number" value="${m.homeScore ?? ''}" class="w-full mt-1 p-2 rounded-lg border bg-white"/></div>
+              <div><label class="font-bold">Gol Trasferta</label><input id="ed-as" type="number" value="${m.awayScore ?? ''}" class="w-full mt-1 p-2 rounded-lg border bg-white"/></div>
+              <label class="flex items-center gap-2 font-bold pb-2.5"><input id="ed-played" type="checkbox" ${m.played ? 'checked' : ''} class="w-4 h-4 accent-donia-cyan"/> Giocata</label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="font-bold">Marcatori</label><textarea id="ed-scorers" rows="2" class="w-full mt-1 p-2 rounded-lg border bg-white">${m.scorers || ''}</textarea></div>
+              <div><label class="font-bold">Sostituzioni</label><textarea id="ed-subs" rows="2" class="w-full mt-1 p-2 rounded-lg border bg-white">${m.subs || ''}</textarea></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="font-bold">Ammoniti</label><input id="ed-yellow" value="${m.yellow || ''}" class="w-full mt-1 p-2 rounded-lg border bg-white"/></div>
+              <div><label class="font-bold">Espulsi</label><input id="ed-red" value="${m.red || ''}" class="w-full mt-1 p-2 rounded-lg border bg-white"/></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="font-bold">Titolari</label><textarea id="ed-starters" rows="3" class="w-full mt-1 p-2 rounded-lg border bg-white">${m.starters || ''}</textarea></div>
+              <div><label class="font-bold">Panchina</label><textarea id="ed-bench" rows="3" class="w-full mt-1 p-2 rounded-lg border bg-white">${m.bench || ''}</textarea></div>
+            </div>
+            <button onclick="saveFullMatch('${m.id}')" class="px-5 py-2.5 rounded-xl bg-donia-blue text-white font-extrabold shadow">💾 Salva Tabellino</button>
+          </div>`;
+      } else if (adminSection === 'girone') {
+        const cur = (appData.gironeSchedule || []).find(r => r.round === selectedAdminGironeRound) || (appData.gironeSchedule || [])[0];
+        if (!cur) { body.innerHTML = `<p class="text-xs text-slate-500">Importa prima <code>data.json</code>.</p>`; return; }
+        body.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <select onchange="selectedAdminGironeRound=Number(this.value); renderAdminBody();" class="p-2 rounded-lg border font-bold bg-white">
+              ${appData.gironeSchedule.map(r => `<option value="${r.round}" ${r.round === selectedAdminGironeRound ? 'selected' : ''}>${r.round}ª Giornata (${r.dateLabel})</option>`).join('')}
+            </select>
+            ${cur.games.map((g, idx) => `
+              <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
+                <div class="col-span-4 font-bold truncate text-right">${g.home}</div>
+                <input id="gr-hs-${idx}" type="number" value="${g.homeScore ?? ''}" class="col-span-1 p-1 rounded border text-center bg-white"/>
+                <input id="gr-as-${idx}" type="number" value="${g.awayScore ?? ''}" class="col-span-1 p-1 rounded border text-center bg-white"/>
+                <div class="col-span-4 font-bold truncate">${g.away}</div>
+                <button onclick="saveGironeGame(${cur.round}, ${idx})" class="col-span-2 py-1 rounded bg-donia-blue text-white font-bold">Salva</button>
+              </div>`).join('')}
+          </div>`;
+      } else if (adminSection === 'squad') {
+        body.innerHTML = `
+          <div class="space-y-2 text-xs">
+            ${(appData.squad || []).map(p => `
+              <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
+                <input id="pl-name-${p.id}" value="${p.name}" class="col-span-4 p-1.5 rounded border font-bold bg-white"/>
+                <input id="pl-pr-${p.id}" type="number" value="${p.pres}" class="col-span-3 p-1.5 rounded border text-center bg-white"/>
+                <input id="pl-gl-${p.id}" type="number" value="${p.goals}" class="col-span-3 p-1.5 rounded border text-center bg-white"/>
+                <button onclick="savePlayerRow('${p.id}')" class="col-span-2 py-1.5 rounded bg-donia-blue text-white font-bold">Salva</button>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        body.innerHTML = `<p class="text-xs text-slate-500">La classifica si ricalcola automaticamente quando salvi i risultati in <strong>Giornate Girone</strong> su <code>index.html</code>.</p>`;
+      }
+    }
+
+    function saveAdminLive() {
+      appData.live = appData.live || {};
+      appData.live.active = document.getElementById('admLiveActive').checked;
+      appData.live.title = document.getElementById('admLiveTitle').value.trim();
+      appData.live.url = document.getElementById('admLiveUrl').value.trim();
+      saveData(); showToast('Live salvata! Ricorda di esportare data.json');
+    }
+    function addNewsPrompt() {
+      appData.news = appData.news || [];
+      appData.news.unshift({ id: 'n' + Date.now(), date: new Date().toLocaleDateString('it-IT'), tag: 'COMUNICATO', title: 'Nuovo aggiornamento', text: 'Testo del comunicato.' });
+      saveData(); renderAdminBody(); showToast('News aggiunta!');
+    }
+    function deleteNews(id) {
+      appData.news = (appData.news || []).filter(n => n.id !== id);
+      saveData(); renderAdminBody(); showToast('News eliminata');
+    }
+    function saveTeamLogo(team, idx) {
+      appData.teamLogos[team] = document.getElementById(`logo-inp-${idx}`).value.trim();
+      saveData(); showToast(`Logo ${team} salvato! Ora esporta data.json`);
+    }
+    function saveFullMatch(id) {
+      const m = appData.matches.find(x => x.id === id);
+      if (!m) return;
+      const hs = document.getElementById('ed-hs').value;
+      const as = document.getElementById('ed-as').value;
+      m.homeScore = hs === '' ? null : Number(hs);
+      m.awayScore = as === '' ? null : Number(as);
+      m.played = document.getElementById('ed-played').checked;
+      m.scorers = document.getElementById('ed-scorers').value.trim();
+      m.subs = document.getElementById('ed-subs').value.trim();
+      m.yellow = document.getElementById('ed-yellow').value.trim();
+      m.red = document.getElementById('ed-red').value.trim();
+      m.starters = document.getElementById('ed-starters').value.trim();
+      m.bench = document.getElementById('ed-bench').value.trim();
+      saveData(); showToast('Tabellino salvato! Ora esporta data.json');
+    }
+    function saveGironeGame(round, idx) {
+      const r = appData.gironeSchedule.find(x => x.round === round);
+      const g = r.games[idx];
+      const hs = document.getElementById(`gr-hs-${idx}`).value;
+      const as = document.getElementById(`gr-as-${idx}`).value;
+      g.homeScore = hs === '' ? null : Number(hs);
+      g.awayScore = as === '' ? null : Number(as);
+      g.played = (hs !== '' && as !== '');
+      saveData(); showToast(`Risultato ${round}ª salvato!`);
+    }
+    function savePlayerRow(id) {
+      const p = appData.squad.find(x => x.id === id);
+      p.name = document.getElementById(`pl-name-${id}`).value.trim();
+      p.pres = Number(document.getElementById(`pl-pr-${id}`).value);
+      p.goals = Number(document.getElementById(`pl-gl-${id}`).value);
+      saveData(); showToast('Giocatore salvato!');
+    }
+    function exportDataJson() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'data.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('data.json esportato! Caricalo su GitHub Pages');
+    }
+    function importDataJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          appData = JSON.parse(e.target.result);
+          saveData(); renderAdminBody();
+          showToast('data.json importato!');
+        } catch (err) { showToast('Errore nel file JSON'); }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
