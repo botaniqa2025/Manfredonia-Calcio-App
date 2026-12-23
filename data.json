@@ -3403,7 +3403,11 @@
       "role": "ATT",
       "num": 10,
       "pres": 17,
-      "goals": 7
+      "goals": 7,
+      "yellows": 1,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p28",
