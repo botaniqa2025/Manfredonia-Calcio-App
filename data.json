@@ -1,8 +1,8 @@
 {
   "live": {
-    "active": false,
+    "active": true,
     "title": "Manfredonia Calcio — Live Match",
-    "url": ""
+    "url": "https://botaniqa2025.github.io/manfredonia-live/"
   },
   "news": [
     {
