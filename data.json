@@ -3231,7 +3231,11 @@
       "role": "DIF",
       "num": 21,
       "pres": 10,
-      "goals": 1
+      "goals": 1,
+      "yellows": 3,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p7",
