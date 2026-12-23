@@ -3315,7 +3315,11 @@
       "role": "DIF",
       "num": 6,
       "pres": 11,
-      "goals": 3
+      "goals": 3,
+      "yellows": 2,
+      "reds": 1,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p18",
