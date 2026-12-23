@@ -3255,7 +3255,11 @@
       "role": "CEN",
       "num": 5,
       "pres": 8,
-      "goals": 0
+      "goals": 0,
+      "yellows": 1,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p10",
