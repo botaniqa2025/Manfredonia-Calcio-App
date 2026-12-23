@@ -3243,7 +3243,11 @@
       "role": "CEN",
       "num": 4,
       "pres": 17,
-      "goals": 0
+      "goals": 0,
+      "yellows": 3,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p8",
