@@ -3195,7 +3195,11 @@
       "role": "ATT",
       "num": 19,
       "pres": 13,
-      "goals": 2
+      "goals": 2,
+      "yellows": 3,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p2",
