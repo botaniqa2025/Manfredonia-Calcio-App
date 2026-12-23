@@ -3392,8 +3392,8 @@
       "num": 20,
       "pres": 16,
       "goals": 2,
-      "yellows": 0,
-      "reds": 0,
+      "yellows": 1,
+      "reds": 1,
       "diffidato": false,
       "squalificato": true
     },
