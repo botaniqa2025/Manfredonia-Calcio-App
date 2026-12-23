@@ -3275,7 +3275,11 @@
       "role": "CEN",
       "num": 70,
       "pres": 13,
-      "goals": 1
+      "goals": 1,
+      "yellows": 1,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p12",
