@@ -3346,7 +3346,11 @@
       "role": "CEN",
       "num": 20,
       "pres": 16,
-      "goals": 2
+      "goals": 2,
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": true
     },
     {
       "id": "p27",
