@@ -3351,7 +3351,11 @@
       "role": "ATT",
       "num": 11,
       "pres": 17,
-      "goals": 3
+      "goals": 3,
+      "yellows": 3,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p23",
