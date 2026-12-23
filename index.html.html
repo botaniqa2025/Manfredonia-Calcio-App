@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manfredonia Calcio 1932 — App Ufficiale</title>
+  <meta name="theme-color" content="#061836" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="logo-manfredonia.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Barlow Condensed', 'sans-serif'] },
+          colors: { donia: { deep: '#030B1A', dark: '#061836', navy: '#0B2D6E', sky: '#0EA5E9', light: '#38BDF8' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #E8F0FA;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(11, 45, 110, 0.16), transparent 34%),
+        repeating-linear-gradient(135deg, rgba(11, 45, 110, 0.02) 0px, rgba(11, 45, 110, 0.02) 2px, transparent 2px, transparent 14px);
+      background-attachment: fixed;
+    }
+    .dark body {
+      background-color: #030A16;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(14, 165, 233, 0.24), transparent 35%),
+        radial-gradient(circle at 90% 15%, rgba(11, 45, 110, 0.35), transparent 40%),
+        repeating-linear-gradient(135deg, rgba(56, 189, 248, 0.025) 0px, rgba(56, 189, 248, 0.025) 1px, transparent 1px, transparent 16px);
+    }
+    .font-display { font-family: 'Barlow Condensed', sans-serif; }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .animate-float { animation: floatSlow 4.5s ease-in-out infinite; }
+    .live-pulse { animation: pulseRing 1.6s infinite; }
+    .tab-animate { animation: slideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .stadium-hero { background: linear-gradient(125deg, #041026 0%, #092459 42%, #0369A1 82%, #0EA5E9 100%); position: relative; overflow: hidden; }
+    .stadium-hero::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(-28deg, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 18px, transparent 18px, transparent 44px); pointer-events: none; }
+    .neo-card { background: rgba(255,255,255,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(11,45,110,0.10); box-shadow: 0 18px 40px -20px rgba(6,24,54,0.25); }
+    .dark .neo-card { background: rgba(9,20,40,0.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(56,189,248,0.16); box-shadow: 0 20px 45px -20px rgba(0,0,0,0.75); }
+    .match-card-hover { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease; }
+    .match-card-hover:hover { transform: translateY(-3px); border-color: #0EA5E9; box-shadow: 0 22px 36px -18px rgba(14,165,233,0.38); }
+    .score-pill { background: linear-gradient(135deg, #061836 0%, #0B2D6E 50%, #0284C7 100%); box-shadow: 0 8px 20px -6px rgba(2,132,199,0.55); }
+  </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#05132B]/95 backdrop-blur-xl text-white border-b border-sky-400/20 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <button onclick="switchTab('home')" class="flex items-center text-left group" title="Manfredonia Calcio 1932">
+        <div class="w-11 h-11 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-lg ring-2 ring-sky-400/60 group-hover:scale-105 transition shrink-0 overflow-hidden">
+          <img src="logo-manfredonia.png" alt="Manfredonia" class="w-full h-full object-contain"
+               onerror="this.outerHTML='<div class=\'w-full h-full rounded-lg bg-[#0EA5E9] flex items-center justify-center text-white font-black text-sm\'>MC</div>'" />
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center bg-white/10 rounded-2xl p-1 gap-1 border border-white/10">
+        <button data-tab="home" class="nav-btn px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition">Home</button>
+        <button data-tab="risultati" class="nav-btn px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition">Risultati</button>
+        <button data-tab="classifica" class="nav-btn px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition">Classifica</button>
+        <button data-tab="calendario" class="nav-btn px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition">Calendario</button>
+        <button data-tab="rosa" class="nav-btn px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition">Rosa & Gol</button>
+      </nav>
+
+      <button id="themeToggle" title="Tema chiaro/scuro"
+        class="w-10 h-10 rounded-xl bg-white/10 hover:bg-sky-500/30 border border-white/15 flex items-center justify-center transition shrink-0">
+        <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <svg id="themeIconSun" class="w-4 h-4 hidden text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-20 py-5 pb-28 md:pb-16 space-y-6">
+    <div id="liveBanner" class="hidden"></div>
+
+    <section id="tab-home" class="tab-section tab-animate space-y-6">
+      <div class="stadium-hero rounded-[2rem] text-white shadow-2xl border border-sky-300/25 p-5 sm:p-8">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] font-black uppercase tracking-[0.2em] text-sky-200">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>Stagione 2026/27 · Stadio Miramare
+            </div>
+            <div class="flex items-center gap-4 sm:gap-5">
+              <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-3xl bg-white p-2.5 shadow-2xl ring-4 ring-sky-400/40 flex items-center justify-center shrink-0 animate-float">
+                <img src="logo-manfredonia.png" alt="Manfredonia" class="w-full h-full object-contain"
+                     onerror="this.outerHTML='<div class=\'w-full h-full rounded-2xl bg-[#0EA5E9] flex items-center justify-center text-white font-black text-3xl\'>MC</div>'" />
+              </div>
+              <div>
+                <h2 class="font-display font-black text-3xl sm:text-5xl uppercase leading-[0.9] tracking-tight">Manfredonia<br/><span class="text-sky-300">Calcio 1932</span></h2>
+                <div class="flex flex-wrap items-center gap-2 mt-3">
+                  <span id="homePosBadge" class="px-3.5 py-1 rounded-lg bg-white/15 border border-white/20 text-xs font-black uppercase tracking-wider">-° Posto</span>
+                  <span id="homePtsBadge" class="px-3.5 py-1 rounded-lg bg-sky-400 text-[#041026] text-xs font-black uppercase tracking-wider shadow">- PT</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white/10 backdrop-blur-xl rounded-3xl border border-white/20 p-4 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black uppercase tracking-[0.2em] text-sky-200 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>Prossima Partita</span>
+              <span id="nextMatchRound" class="px-3 py-1 rounded-full bg-white text-[#061836] text-[11px] font-black uppercase">--</span>
+            </div>
+            <div id="nextMatchBox"></div>
+            <div class="grid grid-cols-4 gap-2 text-center pt-1">
+              <div class="rounded-2xl bg-[#041026]/55 border border-white/15 py-2.5"><div id="cdDays" class="font-display font-black text-2xl sm:text-3xl text-white tabular-nums leading-none">00</div><div class="text-[9px] font-bold uppercase tracking-widest text-sky-300 mt-1">Giorni</div></div>
+              <div class="rounded-2xl bg-[#041026]/55 border border-white/15 py-2.5"><div id="cdHours" class="font-display font-black text-2xl sm:text-3xl text-white tabular-nums leading-none">00</div><div class="text-[9px] font-bold uppercase tracking-widest text-sky-300 mt-1">Ore</div></div>
+              <div class="rounded-2xl bg-[#041026]/55 border border-white/15 py-2.5"><div id="cdMins" class="font-display font-black text-2xl sm:text-3xl text-white tabular-nums leading-none">00</div><div class="text-[9px] font-bold uppercase tracking-widest text-sky-300 mt-1">Min</div></div>
+              <div class="rounded-2xl bg-sky-500/30 border border-sky-300/40 py-2.5"><div id="cdSecs" class="font-display font-black text-2xl sm:text-3xl text-sky-200 tabular-nums leading-none">00</div><div class="text-[9px] font-bold uppercase tracking-widest text-white mt-1">Sec</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="seasonStatsBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 neo-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-black text-2xl uppercase tracking-wide">Forma <span class="text-sky-500">Recente</span></h3>
+            <button onclick="switchTab('risultati')" class="px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/50 text-[#0B2D6E] dark:text-sky-300 text-[11px] font-black uppercase hover:opacity-80 transition">Tutti →</button>
+          </div>
+          <div id="recentFormBox" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <div class="lg:col-span-7 neo-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-black text-2xl uppercase tracking-wide">News & <span class="text-sky-500">Comunicati</span></h3>
+            <span class="px-2.5 py-1 rounded-full bg-[#061836] text-white dark:bg-sky-500/20 dark:text-sky-300 text-[10px] font-black uppercase tracking-wider">Ufficiale</span>
+          </div>
+          <div id="newsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-risultati" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div><p class="text-[11px] font-black uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">Manfredonia Calcio 1932</p><h2 class="font-display font-black text-4xl uppercase leading-none">Risultati & Tabellini</h2></div>
+        <div class="inline-flex rounded-2xl bg-white/90 dark:bg-slate-900 p-1 shadow-sm border border-slate-200 dark:border-slate-800 self-start">
+          <button onclick="setResultsFilter('all')" id="rf-all" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Tutte</button>
+          <button onclick="setResultsFilter('home')" id="rf-home" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Casa</button>
+          <button onclick="setResultsFilter('away')" id="rf-away" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Trasferta</button>
+        </div>
+      </div>
+      <div id="resultsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <section id="tab-classifica" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div><p class="text-[11px] font-black uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">Serie D 2026/27</p><h2 class="font-display font-black text-4xl uppercase leading-none">Classifica Girone H</h2></div>
+        <div class="inline-flex rounded-2xl bg-white/90 dark:bg-slate-900 p-1 shadow-sm border border-slate-200 dark:border-slate-800 self-start">
+          <button onclick="setStandingsMode('generale')" id="sm-generale" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Generale</button>
+          <button onclick="setStandingsMode('casa')" id="sm-casa" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Casa</button>
+          <button onclick="setStandingsMode('trasferta')" id="sm-trasferta" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Trasferta</button>
+        </div>
+      </div>
+      <div class="neo-card rounded-3xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-[10px] font-black uppercase tracking-widest text-white bg-[#061836]">
+                <th class="py-3.5 px-3 text-center w-12">#</th><th class="py-3.5 px-3 text-left">Squadra</th><th class="py-3.5 px-3 text-center bg-[#0284C7] text-white">PT</th><th class="py-3.5 px-2 text-center">G</th><th class="py-3.5 px-2 text-center">V</th><th class="py-3.5 px-2 text-center">N</th><th class="py-3.5 px-2 text-center">P</th><th class="py-3.5 px-3 text-center">GF:GS</th><th class="py-3.5 px-3 text-center">DR</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody" class="divide-y divide-slate-200/60 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 bg-slate-100/80 dark:bg-slate-900/70 border-t border-slate-200/60 dark:border-slate-800 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Serie C</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>Playoff</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Playout</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Retrocessione</span>
+          <span class="ml-auto italic">* Nardò: -2 pt</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-calendario" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div><p class="text-[11px] font-black uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">34 Giornate · Andata & Ritorno</p><h2 class="font-display font-black text-4xl uppercase leading-none">Calendario 2026/27</h2></div>
+        <div class="inline-flex rounded-2xl bg-white/90 dark:bg-slate-900 p-1 shadow-sm border border-slate-200 dark:border-slate-800 self-start">
+          <button onclick="setCalendarMode('ritorno')" id="cm-ritorno" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Ritorno</button>
+          <button onclick="setCalendarMode('andata')" id="cm-andata" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Andata</button>
+          <button onclick="setCalendarMode('girone')" id="cm-girone" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Girone H</button>
+        </div>
+      </div>
+      <div id="gironeRoundSelectorWrap" class="hidden neo-card rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-3">
+          <label class="text-xs font-black uppercase text-slate-500">Giornata:</label>
+          <select id="gironeRoundSelect" onchange="selectedGironeRound = Number(this.value); renderCalendar();" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"></select>
+        </div>
+        <span id="gironeRoundDate" class="px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/50 text-[#0B2D6E] dark:text-sky-300 text-xs font-black uppercase">--</span>
+      </div>
+      <div id="calendarList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <section id="tab-rosa" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div><p class="text-[11px] font-black uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">Prima Squadra</p><h2 class="font-display font-black text-4xl uppercase leading-none">Rosa & Marcatori</h2></div>
+        <div class="inline-flex rounded-2xl bg-white/90 dark:bg-slate-900 p-1 shadow-sm border border-slate-200 dark:border-slate-800 self-start">
+          <button onclick="setSquadMode('rosa')" id="sqm-rosa" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Rosa</button>
+          <button onclick="setSquadMode('marcatori')" id="sqm-marcatori" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Marcatori</button>
+          <button onclick="setSquadMode('statistiche')" id="sqm-statistiche" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition">Statistiche</button>
+        </div>
+      </div>
+      <div id="squadContainer"></div>
+    </section>
+  </main>
+
+  <nav class="md:hidden fixed bottom-3 inset-x-3 z-40 rounded-2xl bg-[#05132B]/95 backdrop-blur-xl border border-sky-400/25 p-1.5 shadow-2xl">
+    <div class="grid grid-cols-5 gap-1">
+      <button data-tab="home" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-extrabold uppercase transition gap-0.5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Home</span></button>
+      <button data-tab="risultati" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-extrabold uppercase transition gap-0.5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg><span>Risultati</span></button>
+      <button data-tab="classifica" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-extrabold uppercase transition gap-0.5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><span>Classifica</span></button>
+      <button data-tab="calendario" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-extrabold uppercase transition gap-0.5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><span>Calendario</span></button>
+      <button data-tab="rosa" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-extrabold uppercase transition gap-0.5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Rosa</span></button>
+    </div>
+  </nav>
+
+  <div id="matchDetailModal" class="fixed inset-0 z-50 hidden bg-[#030A16]/80 backdrop-blur-md items-center justify-center p-4">
+    <div class="neo-card rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+      <div class="stadium-hero text-white p-5 flex items-center justify-between">
+        <div class="relative z-10"><p id="mdRound" class="text-[10px] font-black uppercase tracking-[0.2em] text-sky-200">--</p><h3 id="mdTitle" class="font-display font-black text-2xl uppercase leading-tight">--</h3></div>
+        <button onclick="closeMatchModal()" class="relative z-10 w-9 h-9 rounded-xl bg-white/15 hover:bg-white/30 flex items-center justify-center font-bold transition">✕</button>
+      </div>
+      <div id="mdBody" class="p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <script>
+    const MANFREDONIA = 'Manfredonia Calcio 1932';
+    const ALL_TEAMS = ['Bisceglie','Brindisi','Ebolitana Calcio 1925','FBC Gravina','Fidelis Andria','Francavilla','Gladiator 1924','Ischia Isolaverde',MANFREDONIA,'Martina Calcio 1947','Melfi 1929','Nardò','Nocerina Calcio 1910','Palmese 1914','Real Aversa 1925','Real Forio 2014','Turris','Virtus Francavilla'];
+    const TEAM_COLORS = {'Bisceglie':'#1E293B','Brindisi':'#0284C7','Ebolitana Calcio 1925':'#2563EB','FBC Gravina':'#CA8A04','Fidelis Andria':'#1D4ED8','Francavilla':'#B91C1C','Gladiator 1924':'#0F172A','Ischia Isolaverde':'#D97706',[MANFREDONIA]:'#0EA5E9','Martina Calcio 1947':'#1E40AF','Melfi 1929':'#16A34A','Nardò':'#7F1D1D','Nocerina Calcio 1910':'#991B1B','Palmese 1914':'#B91C1C','Real Aversa 1925':'#991B1B','Real Forio 2014':'#15803D','Turris':'#DC2626','Virtus Francavilla':'#0284C7'};
+    const TEAM_INITIALS = {'Bisceglie':'BI','Brindisi':'BR','Ebolitana Calcio 1925':'EB','FBC Gravina':'GR','Fidelis Andria':'FA','Francavilla':'FR','Gladiator 1924':'GL','Ischia Isolaverde':'IS',[MANFREDONIA]:'MC','Martina Calcio 1947':'MA','Melfi 1929':'ME','Nardò':'NA','Nocerina Calcio 1910':'NO','Palmese 1914':'PA','Real Aversa 1925':'RA','Real Forio 2014':'RF','Turris':'TU','Virtus Francavilla':'VF'};
+    const GIRONE_ANDATA_BASE = [
+      { round: 1, date: '2026-09-06', games: [['Fidelis Andria','FBC Gravina',1,3],['Nocerina Calcio 1910','Ebolitana Calcio 1925',2,1],['Nardò','Bisceglie',0,2],['Gladiator 1924',MANFREDONIA,2,1],['Real Aversa 1925','Melfi 1929',2,0],['Turris','Martina Calcio 1947',4,3],['Virtus Francavilla','Palmese 1914',3,1],['Francavilla','Ischia Isolaverde',1,0],['Real Forio 2014','Brindisi',4,1]] },
+      { round: 2, date: '2026-09-13', games: [['Bisceglie','Francavilla',2,1],['Martina Calcio 1947','Real Forio 2014',2,0],['Melfi 1929','Virtus Francavilla',0,1],['Palmese 1914','Turris',0,0],['Brindisi','Fidelis Andria',1,0],[MANFREDONIA,'Nocerina Calcio 1910',2,2],['Ebolitana Calcio 1925','Nardò',1,1],['FBC Gravina','Gladiator 1924',3,1],['Ischia Isolaverde','Real Aversa 1925',2,2]] },
+      { round: 3, date: '2026-09-16', games: [['Virtus Francavilla','Brindisi',2,1],['Fidelis Andria',MANFREDONIA,1,1],['Nocerina Calcio 1910','Ischia Isolaverde',3,2],['Turris','FBC Gravina',0,0],['Nardò','Melfi 1929',0,0],['Ebolitana Calcio 1925','Bisceglie',2,1],['Francavilla','Palmese 1914',0,1],['Real Forio 2014','Gladiator 1924',2,1],['Real Aversa 1925','Martina Calcio 1947',1,2]] },
+      { round: 4, date: '2026-09-20', games: [['Martina Calcio 1947','Virtus Francavilla',1,2],['Brindisi','Turris',1,2],['Bisceglie','Nocerina Calcio 1910',3,1],['Gladiator 1924','Fidelis Andria',3,2],[MANFREDONIA,'Ebolitana Calcio 1925',3,0],['Melfi 1929','Francavilla',2,1],['Palmese 1914','Real Aversa 1925',3,4],['FBC Gravina','Real Forio 2014',2,2],['Ischia Isolaverde','Nardò',1,2]] },
+      { round: 5, date: '2026-09-27', games: [['Nardò','Martina Calcio 1947',0,3],['Turris','Fidelis Andria',2,0],['Virtus Francavilla','Gladiator 1924',2,1],['Francavilla','Brindisi',0,1],['Bisceglie','Ischia Isolaverde',3,1],['Ebolitana Calcio 1925','Melfi 1929',1,0],['Nocerina Calcio 1910','Palmese 1914',3,0],['Real Forio 2014',MANFREDONIA,1,2],['Real Aversa 1925','FBC Gravina',1,0]] },
+      { round: 6, date: '2026-10-04', games: [['FBC Gravina','Virtus Francavilla',4,2],[MANFREDONIA,'Bisceglie',1,0],['Martina Calcio 1947','Francavilla',1,0],['Brindisi','Real Aversa 1925',3,0],['Fidelis Andria','Real Forio 2014',2,1],['Gladiator 1924','Turris',1,1],['Ischia Isolaverde','Ebolitana Calcio 1925',1,1],['Melfi 1929','Nocerina Calcio 1910',0,1],['Palmese 1914','Nardò',4,2]] },
+      { round: 7, date: '2026-10-11', games: [['Nocerina Calcio 1910','Brindisi',0,1],['Turris',MANFREDONIA,3,0],['Bisceglie','Palmese 1914',3,2],['Francavilla','Gladiator 1924',1,1],['Nardò','FBC Gravina',1,1],['Ebolitana Calcio 1925','Martina Calcio 1947',0,2],['Ischia Isolaverde','Melfi 1929',3,0],['Real Aversa 1925','Fidelis Andria',0,1],['Virtus Francavilla','Real Forio 2014',2,0]] },
+      { round: 8, date: '2026-10-18', games: [['Martina Calcio 1947','Nocerina Calcio 1910',2,0],['Brindisi','Nardò',2,0],['Fidelis Andria','Virtus Francavilla',2,1],['FBC Gravina','Francavilla',1,1],['Gladiator 1924','Real Aversa 1925',3,3],[MANFREDONIA,'Ischia Isolaverde',2,0],['Real Forio 2014','Turris',1,2],['Palmese 1914','Ebolitana Calcio 1925',2,0],['Melfi 1929','Bisceglie',1,0]] },
+      { round: 9, date: '2026-10-25', games: [['Bisceglie','Brindisi',0,2],['Virtus Francavilla',MANFREDONIA,2,0],['Nardò','Fidelis Andria',1,3],['Nocerina Calcio 1910','Gladiator 1924',1,2],['Real Aversa 1925','Turris',1,1],['Ebolitana Calcio 1925','FBC Gravina',2,2],['Francavilla','Real Forio 2014',2,1],['Ischia Isolaverde','Martina Calcio 1947',1,1],['Melfi 1929','Palmese 1914',2,2]] },
+      { round: 10, date: '2026-11-01', games: [['Martina Calcio 1947','Bisceglie',3,1],['Fidelis Andria','Francavilla',2,0],['Gladiator 1924','Nardò',2,1],['Brindisi','Ebolitana Calcio 1925',2,0],['FBC Gravina','Nocerina Calcio 1910',2,1],[MANFREDONIA,'Melfi 1929',3,0],['Palmese 1914','Ischia Isolaverde',1,2],['Real Forio 2014','Real Aversa 1925',1,1],['Turris','Virtus Francavilla',1,2]] },
+      { round: 11, date: '2026-11-08', games: [['Bisceglie','Gladiator 1924',1,2],['Nardò','Turris',3,1],['Ebolitana Calcio 1925','Fidelis Andria',0,0],['Francavilla','Virtus Francavilla',0,1],['Ischia Isolaverde','FBC Gravina',0,1],['Melfi 1929','Brindisi',2,1],['Nocerina Calcio 1910','Real Forio 2014',1,2],['Palmese 1914','Martina Calcio 1947',2,0],['Real Aversa 1925',MANFREDONIA,0,0]] },
+      { round: 12, date: '2026-11-15', games: [['Fidelis Andria','Nocerina Calcio 1910',1,0],[MANFREDONIA,'Palmese 1914',1,4],['Martina Calcio 1947','Melfi 1929',1,2],['Turris','Francavilla',1,0],['Brindisi','Ischia Isolaverde',1,1],['Gladiator 1924','Ebolitana Calcio 1925',1,0],['FBC Gravina','Bisceglie',2,0],['Real Forio 2014','Nardò',2,2],['Virtus Francavilla','Real Aversa 1925',1,2]] },
+      { round: 13, date: '2026-11-22', games: [['Martina Calcio 1947','Brindisi',1,1],['Nocerina Calcio 1910','Virtus Francavilla',1,1],['Nardò','Real Aversa 1925',0,2],['Bisceglie','Real Forio 2014',4,2],['Ebolitana Calcio 1925','Turris',0,0],['Francavilla',MANFREDONIA,2,3],['Ischia Isolaverde','Fidelis Andria',3,1],['Melfi 1929','Gladiator 1924',0,4],['Palmese 1914','FBC Gravina',4,0]] },
+      { round: 14, date: '2026-11-29', games: [['Fidelis Andria','Bisceglie',1,1],['Virtus Francavilla','Nardò',1,1],['Brindisi','Palmese 1914',0,2],['Turris','Nocerina Calcio 1910',2,2],['Gladiator 1924','Ischia Isolaverde',1,0],['FBC Gravina','Melfi 1929',1,1],[MANFREDONIA,'Martina Calcio 1947',0,2],['Real Forio 2014','Ebolitana Calcio 1925',2,0],['Real Aversa 1925','Francavilla',2,0]] },
+      { round: 15, date: '2026-12-06', games: [['Bisceglie','Turris',1,1],['Brindisi',MANFREDONIA,0,0],['Martina Calcio 1947','FBC Gravina',3,1],['Nardò','Francavilla',1,1],['Nocerina Calcio 1910','Real Aversa 1925',3,1],['Ebolitana Calcio 1925','Virtus Francavilla',1,1],['Ischia Isolaverde','Real Forio 2014',1,1],['Melfi 1929','Fidelis Andria',0,1],['Palmese 1914','Gladiator 1924',1,0]] },
+      { round: 16, date: '2026-12-13', games: [['Fidelis Andria','Martina Calcio 1947',0,3],['Turris','Melfi 1929',1,1],['Virtus Francavilla','Ischia Isolaverde',0,0],['Nardò','Nocerina Calcio 1910',0,2],['Francavilla','Ebolitana Calcio 1925',1,0],['Gladiator 1924','Brindisi',0,0],['FBC Gravina',MANFREDONIA,1,2],['Real Forio 2014','Palmese 1914',2,0],['Real Aversa 1925','Bisceglie',2,2]] },
+      { round: 17, date: '2026-12-20', games: [['Bisceglie','Virtus Francavilla',1,3],['Brindisi','FBC Gravina',1,0],['Martina Calcio 1947','Gladiator 1924',0,1],['Nocerina Calcio 1910','Francavilla',3,2],['Ebolitana Calcio 1925','Real Aversa 1925',0,3],['Ischia Isolaverde','Turris',2,1],[MANFREDONIA,'Nardò',0,1],['Melfi 1929','Real Forio 2014',1,2],['Palmese 1914','Fidelis Andria',2,1]] }
+    ];
+    const RITORNO_DATES = ['2027-01-06','2027-01-10','2027-01-17','2027-01-24','2027-01-31','2027-02-07','2027-02-14','2027-02-21','2027-02-28','2027-03-07','2027-03-21','2027-03-28','2027-04-04','2027-04-11','2027-04-18','2027-04-25','2027-05-02'];
+    const DEFAULT_SQUAD = [
+      { id: 'p1', name: 'Balba Daniele', role: 'ATT', num: 19, pres: 13, goals: 2 },
+      { id: 'p2', name: 'Barberini Christian', role: 'CEN', num: 16, pres: 2, goals: 0 },
+      { id: 'p3', name: 'Berardinetti Michelangelo', role: 'DIF', num: 78, pres: 1, goals: 0 },
+      { id: 'p4', name: 'Bilancieri Alessandro', role: 'ATT', num: 77, pres: 6, goals: 0 },
+      { id: 'p5', name: 'Campanelli Alessio', role: 'DIF', num: null, pres: 0, goals: 0 },
+      { id: 'p6', name: 'Carullo Gioacchino', role: 'DIF', num: 21, pres: 10, goals: 1 },
+      { id: 'p7', name: 'Ceparano Giovanni', role: 'CEN', num: 4, pres: 17, goals: 0 },
+      { id: 'p8', name: 'Cicerelli Benito', role: 'CEN', num: 5, pres: 8, goals: 0 },
+      { id: 'p9', name: "D'Arienzo Pietro", role: 'CEN', num: null, pres: 0, goals: 0 },
+      { id: 'p10', name: 'De Palo Andrea', role: 'DIF', num: 79, pres: 0, goals: 0 },
+      { id: 'p11', name: 'Desiato Samuele', role: 'CEN', num: 70, pres: 13, goals: 1 },
+      { id: 'p12', name: 'Di Maso Vincenzo Pio', role: 'CEN', num: 17, pres: 15, goals: 0 },
+      { id: 'p13', name: 'Fajt Gabriel', role: 'POR', num: 22, pres: 17, goals: 0 },
+      { id: 'p14', name: 'Fatone Riccardo', role: 'DIF', num: null, pres: 0, goals: 0 },
+      { id: 'p15', name: 'Giacchino Simone', role: 'CEN', num: 8, pres: 13, goals: 0 },
+      { id: 'p16', name: 'Giacomazzi Sebastian', role: 'CEN', num: null, pres: 0, goals: 0 },
+      { id: 'p17', name: 'Gigliotti Guillaume', role: 'DIF', num: 6, pres: 11, goals: 3 },
+      { id: 'p18', name: 'Kapur Miloš', role: 'ATT', num: 9, pres: 14, goals: 1 },
+      { id: 'p19', name: 'Konan Joanex', role: 'DIF', num: null, pres: 0, goals: 0 },
+      { id: 'p20', name: 'Langianese Francesco Pio', role: 'ATT', num: 79, pres: 0, goals: 0 },
+      { id: 'p21', name: 'Mele Francesco', role: 'POR', num: 12, pres: 0, goals: 0 },
+      { id: 'p22', name: 'Orlandi Andrea', role: 'ATT', num: 11, pres: 17, goals: 3 },
+      { id: 'p23', name: 'Petito Christian', role: 'DIF', num: 28, pres: 9, goals: 0 },
+      { id: 'p24', name: 'Rondinella Genny', role: 'DIF', num: 27, pres: 16, goals: 0 },
+      { id: 'p25', name: 'Rovere Alessandro', role: 'DIF', num: 7, pres: 1, goals: 0 },
+      { id: 'p26', name: 'Sainz-Maza Miguel Angel', role: 'CEN', num: 20, pres: 16, goals: 2 },
+      { id: 'p27', name: 'Santarpia Antonio', role: 'ATT', num: 10, pres: 17, goals: 7 },
+      { id: 'p28', name: 'Setola Carmine', role: 'CEN', num: 99, pres: 11, goals: 0 },
+      { id: 'p29', name: 'Spanò Raffaele', role: 'ATT', num: 90, pres: 4, goals: 0 },
+      { id: 'p30', name: 'Spinelli Michele', role: 'DIF', num: 98, pres: 16, goals: 1 },
+      { id: 'p31', name: 'Tedesco Luca', role: 'POR', num: 1, pres: 0, goals: 0 },
+      { id: 'p32', name: 'Villa Davide', role: 'ATT', num: 99, pres: 0, goals: 0 }
+    ];
+
+    function buildDefaultGironeSchedule() {
+      const sched = [];
+      GIRONE_ANDATA_BASE.forEach(r => sched.push({ round: r.round, date: r.date, games: r.games.map(g => ({ homeTeam: g[0], awayTeam: g[1], homeScore: g[2], awayScore: g[3], played: true })) }));
+      GIRONE_ANDATA_BASE.forEach((r, idx) => sched.push({ round: r.round + 17, date: RITORNO_DATES[idx], games: r.games.map(g => ({ homeTeam: g[1], awayTeam: g[0], homeScore: null, awayScore: null, played: false })) }));
+      return sched;
+    }
+    function buildDefaultMatches(sched) {
+      const list = [];
+      sched.forEach(r => {
+        const g = r.games.find(x => x.homeTeam === MANFREDONIA || x.awayTeam === MANFREDONIA);
+        if (g) list.push({ id: `m${r.round}`, round: r.round, fase: r.round <= 17 ? 'andata' : 'ritorno', date: `${r.date}T14:30:00`, homeTeam: g.homeTeam, awayTeam: g.awayTeam, homeScore: g.homeScore, awayScore: g.awayScore, played: g.played });
+      });
+      return list;
+    }
+
+    const initialSchedule = buildDefaultGironeSchedule();
+    const DEFAULT_DATA = {
+      live: { active: false, title: 'Manfredonia Calcio — Live Match', url: '' },
+      news: [{ id: 'n1', date: '20 DIC 2026', title: 'Chiusura girone di andata: si riparte il 6 gennaio al Miramare', body: 'Il Manfredonia chiude il girone di andata e tornerà in campo il 6 gennaio 2027 contro il Gladiator 1924.' }],
+      teamLogos: Object.fromEntries(ALL_TEAMS.map(t => [t, ''])),
+      matches: buildDefaultMatches(initialSchedule),
+      standings: { generale: [], casa: [], trasferta: [] },
+      squad: DEFAULT_SQUAD,
+      gironeSchedule: initialSchedule
+    };
+
+    let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let resultsFilter = 'all', standingsMode = 'generale', calendarMode = 'ritorno', selectedGironeRound = 18, squadMode = 'rosa', countdownInterval = null;
+
+    function recalcStandings() {
+      const modes = ['generale','casa','trasferta'], map = { generale: {}, casa: {}, trasferta: {} };
+      ALL_TEAMS.forEach(t => modes.forEach(m => map[m][t] = { team: t, pt: 0, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, dr: 0 }));
+      (appData.gironeSchedule || []).forEach(r => (r.games || []).forEach(g => {
+        if (!g.played || g.homeScore === null || g.awayScore === null) return;
+        const h = g.homeTeam, a = g.awayTeam, hs = Number(g.homeScore), as = Number(g.awayScore);
+        if (!map.generale[h] || !map.generale[a]) return;
+        const upd = (row, gf, gs) => { row.g++; row.gf += gf; row.gs += gs; row.dr = row.gf - row.gs; if (gf > gs) { row.v++; row.pt += 3; } else if (gf === gs) { row.n++; row.pt += 1; } else { row.p++; } };
+        upd(map.generale[h], hs, as); upd(map.generale[a], as, hs); upd(map.casa[h], hs, as); upd(map.trasferta[a], as, hs);
+      }));
+      if (map.generale['Nardò']) map.generale['Nardò'].pt -= 2;
+      const sortFn = (x, y) => (y.pt - x.pt) || (y.dr - x.dr) || (y.gf - x.gf) || x.team.localeCompare(y.team);
+      appData.standings = { generale: Object.values(map.generale).sort(sortFn), casa: Object.values(map.casa).sort(sortFn), trasferta: Object.values(map.trasferta).sort(sortFn) };
+    }
+
+    function getTeamLogo(team, sizeClass = 'w-8 h-8 text-[10px]') {
+      const customUrl = appData.teamLogos && appData.teamLogos[team];
+      if (customUrl) return `<img src="${customUrl}" alt="${team}" class="${sizeClass} rounded-full object-contain bg-white p-0.5 border border-slate-200 dark:border-slate-700 shrink-0 shadow-sm" onerror="this.outerHTML='<span class=\\'${sizeClass} rounded-full inline-flex items-center justify-center font-black text-white shrink-0\\' style=\\'background:${TEAM_COLORS[team] || '#334155'}\\'>${TEAM_INITIALS[team] || 'SC'}</span>'" />`;
+      if (team === MANFREDONIA) return `<img src="logo-manfredonia.png" alt="Manfredonia" class="${sizeClass} rounded-full object-contain bg-white p-0.5 border-2 border-sky-400 shrink-0 shadow-sm" onerror="this.outerHTML='<span class=\\'${sizeClass} rounded-full inline-flex items-center justify-center font-black text-white bg-[#0EA5E9] shrink-0\\'>MC</span>'" />`;
+      return `<span class="${sizeClass} rounded-full inline-flex items-center justify-center font-black text-white shrink-0 shadow-sm" style="background:${TEAM_COLORS[team] || '#334155'}">${TEAM_INITIALS[team] || team.slice(0,2).toUpperCase()}</span>`;
+    }
+
+    function formatDateIt(iso) {
+      const d = new Date(iso.includes('T') ? iso : iso + 'T14:30:00');
+      const months = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+      return `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]}`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(el => { el.classList.add('hidden'); el.classList.remove('tab-animate'); });
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) { target.classList.remove('hidden'); void target.offsetWidth; target.classList.add('tab-animate'); }
+      document.querySelectorAll('.nav-btn').forEach(btn => { const active = btn.dataset.tab === tab; btn.className = 'nav-btn px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition ' + (active ? 'bg-sky-400 text-[#041026] shadow-md' : 'text-sky-100 hover:bg-white/10'); });
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => { const active = btn.dataset.tab === tab; btn.className = 'mob-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-extrabold uppercase transition gap-0.5 ' + (active ? 'bg-sky-400 text-[#041026] shadow' : 'text-sky-200/70'); });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'home') renderHome(); if (tab === 'risultati') renderResults(); if (tab === 'classifica') renderStandings(); if (tab === 'calendario') renderCalendar(); if (tab === 'rosa') renderSquad();
+    }
+
+    function renderLiveBanner() {
+      const el = document.getElementById('liveBanner');
+      if (appData.live && appData.live.active && appData.live.url) {
+        el.classList.remove('hidden');
+        el.innerHTML = `<a href="${appData.live.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-500 text-white p-4 shadow-xl border border-red-300/40 hover:scale-[1.01] transition"><div class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-white live-pulse"></span><div><p class="text-[10px] font-black uppercase tracking-[0.2em] text-red-100">In Diretta Ora</p><p class="font-display font-black text-xl uppercase leading-none">${appData.live.title || 'Segui il Live'}</p></div></div><span class="px-4 py-2 rounded-xl bg-white text-red-600 text-xs font-black uppercase shrink-0">Guarda →</span></a>`;
+      } else el.classList.add('hidden');
+    }
+
+    function renderHome() {
+      recalcStandings(); renderLiveBanner();
+      const gen = appData.standings.generale || [], posIdx = gen.findIndex(r => r.team === MANFREDONIA);
+      const rowM = posIdx >= 0 ? gen[posIdx] : { pt: 0, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0 };
+      document.getElementById('homePosBadge').textContent = posIdx >= 0 ? `${posIdx + 1}° Posto` : '-° Posto';
+      document.getElementById('homePtsBadge').textContent = `${rowM.pt} PT`;
+      const next = (appData.matches || []).find(m => !m.played), nextBox = document.getElementById('nextMatchBox');
+      if (next) {
+        document.getElementById('nextMatchRound').textContent = `${next.round}ª · ${formatDateIt(next.date)}`;
+        const hRow = gen.find(x => x.team === next.homeTeam) || { pt: 0 }, aRow = gen.find(x => x.team === next.awayTeam) || { pt: 0 };
+        const hPos = gen.findIndex(x => x.team === next.homeTeam) + 1, aPos = gen.findIndex(x => x.team === next.awayTeam) + 1;
+        const andata = (appData.matches || []).find(m => m.played && m.homeTeam === next.awayTeam && m.awayTeam === next.homeTeam);
+        nextBox.innerHTML = `<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center"><div class="flex flex-col items-center gap-1.5 min-w-0">${getTeamLogo(next.homeTeam, 'w-14 h-14 text-sm ring-2 ring-white/40')}<p class="font-display font-black text-lg sm:text-xl uppercase leading-none truncate w-full">${next.homeTeam}</p><p class="text-[11px] font-bold text-sky-200">${hPos}° · ${hRow.pt} PT</p></div><div class="px-3 py-1.5 rounded-2xl bg-white/15 border border-white/25 font-display font-black text-2xl">VS</div><div class="flex flex-col items-center gap-1.5 min-w-0">${getTeamLogo(next.awayTeam, 'w-14 h-14 text-sm ring-2 ring-white/40')}<p class="font-display font-black text-lg sm:text-xl uppercase leading-none truncate w-full">${next.awayTeam}</p><p class="text-[11px] font-bold text-sky-200">${aPos}° · ${aRow.pt} PT</p></div></div>${andata ? `<div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs"><span class="text-sky-100">Andata: <strong class="text-white">${andata.homeScore}-${andata.awayScore}</strong></span><button onclick="openMatchModal('${andata.id}')" class="font-black text-sky-300 hover:text-white transition">Apri tabellino →</button></div>` : ''}`;
+        startCountdown(next.date);
+      } else { document.getElementById('nextMatchRound').textContent = 'Fine stagione'; nextBox.innerHTML = `<p class="text-center text-sm text-sky-100 py-3">Tutte le partite sono state disputate.</p>`; }
+      document.getElementById('seasonStatsBox').innerHTML = [['Giocate',rowM.g,'from-[#061836] to-[#0B2D6E]'],['Vittorie',rowM.v,'from-emerald-600 to-emerald-500'],['Gol Fatti',rowM.gf,'from-[#0284C7] to-[#0EA5E9]'],['Gol Subiti',rowM.gs,'from-slate-700 to-slate-600']].map(([label,val,grad]) => `<div class="rounded-3xl bg-gradient-to-br ${grad} text-white p-4 shadow-lg border border-white/15 flex flex-col justify-between"><div class="text-[10px] font-black uppercase tracking-[0.18em] text-white/75">${label}</div><div class="font-display font-black text-4xl sm:text-5xl leading-none mt-1">${val}</div></div>`).join('');
+      const last5 = (appData.matches || []).filter(m => m.played).slice(-5);
+      document.getElementById('recentFormBox').innerHTML = last5.map(m => {
+        const isHome = m.homeTeam === MANFREDONIA, oppShort = (isHome ? m.awayTeam : m.homeTeam).split(' ')[0];
+        const gf = isHome ? m.homeScore : m.awayScore, gs = isHome ? m.awayScore : m.homeScore, res = gf > gs ? 'V' : gf === gs ? 'N' : 'P';
+        const col = res === 'V' ? 'bg-emerald-500 text-white' : res === 'N' ? 'bg-amber-400 text-slate-900' : 'bg-rose-500 text-white';
+        return `<button onclick="openMatchModal('${m.id}')" title="${m.homeTeam} - ${m.awayTeam}" class="rounded-2xl p-2 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 flex flex-col items-center gap-1 hover:scale-105 transition"><span class="w-8 h-8 rounded-xl ${col} flex items-center justify-center font-display font-black text-lg shadow-sm">${res}</span><span class="text-xs font-black leading-none">${m.homeScore}-${m.awayScore}</span><span class="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase truncate w-full text-center leading-tight">${oppShort}</span></button>`;
+      }).join('');
+      const news = appData.news || [];
+      document.getElementById('newsBox').innerHTML = news.length ? news.map(n => `<article class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 p-4 border-l-4 border-[#0EA5E9] space-y-1"><p class="text-[10px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400">${n.date}</p><h4 class="font-extrabold text-sm leading-snug">${n.title}</h4><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${n.body}</p></article>`).join('') : `<p class="text-xs text-slate-400">Nessuna news al momento.</p>`;
+    }
+
+    function startCountdown(targetIso) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      const tick = () => {
+        const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
+        document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2,'0');
+        document.getElementById('cdHours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,'0');
+        document.getElementById('cdMins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
+        document.getElementById('cdSecs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+      };
+      tick(); countdownInterval = setInterval(tick, 1000);
+    }
+
+    function setResultsFilter(f) { resultsFilter = f; renderResults(); }
+    function renderResults() {
+      ['all','home','away'].forEach(k => { document.getElementById(`rf-${k}`).className = 'px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition ' + (resultsFilter === k ? 'bg-[#061836] text-white shadow' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'); });
+      const list = (appData.matches || []).filter(m => m.played && (resultsFilter === 'all' || (resultsFilter === 'home' ? m.homeTeam === MANFREDONIA : m.awayTeam === MANFREDONIA))).slice().reverse();
+      document.getElementById('resultsList').innerHTML = list.map(m => renderMatchCardHtml(m)).join('');
+    }
+
+    function renderMatchCardHtml(m) {
+      const isHome = m.homeTeam === MANFREDONIA, mScore = isHome ? m.homeScore : m.awayScore, oScore = isHome ? m.awayScore : m.homeScore;
+      let resBadge = '';
+      if (m.played) {
+        const cls = mScore > oScore ? 'bg-emerald-500 text-white' : (mScore === oScore ? 'bg-amber-400 text-slate-900' : 'bg-rose-500 text-white');
+        const txt = mScore > oScore ? 'V' : (mScore === oScore ? 'N' : 'P');
+        resBadge = `<span class="w-6 h-6 rounded-lg ${cls} font-display font-black text-sm flex items-center justify-center">${txt}</span>`;
+      }
+      return `<div class="neo-card match-card-hover rounded-3xl overflow-hidden flex flex-col"><div class="px-4 py-2 ${isHome ? 'bg-[#061836] text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200'} flex items-center justify-between gap-2"><span class="text-[11px] font-black uppercase tracking-wider">${m.round}ª Giornata · ${formatDateIt(m.date)}</span><div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-md ${isHome ? 'bg-sky-400 text-[#041026]' : 'bg-slate-400/30'} text-[9px] font-black uppercase">${isHome ? 'Casa' : 'Trasferta'}</span>${resBadge}</div></div><div class="p-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center flex-1"><div class="flex flex-col items-center gap-1.5 min-w-0">${getTeamLogo(m.homeTeam, 'w-12 h-12 text-xs')}<span class="font-display font-black text-base uppercase leading-tight truncate w-full ${m.homeTeam === MANFREDONIA ? 'text-[#0284C7] dark:text-sky-400' : ''}">${m.homeTeam}</span></div><div class="${m.played ? 'score-pill text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'} px-4 py-2 rounded-2xl font-display font-black text-2xl min-w-[72px]">${m.played ? `${m.homeScore} - ${m.awayScore}` : 'VS'}</div><div class="flex flex-col items-center gap-1.5 min-w-0">${getTeamLogo(m.awayTeam, 'w-12 h-12 text-xs')}<span class="font-display font-black text-base uppercase leading-tight truncate w-full ${m.awayTeam === MANFREDONIA ? 'text-[#0284C7] dark:text-sky-400' : ''}">${m.awayTeam}</span></div></div><div class="px-4 pb-4"><button onclick="openMatchModal('${m.id}')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0284C7] hover:text-white text-xs font-black uppercase tracking-wider transition">${m.played ? 'Tabellino Completo →' : 'Scheda Partita →'}</button></div></div>`;
+    }
+
+    function setStandingsMode(m) { standingsMode = m; renderStandings(); }
+    function renderStandings() {
+      recalcStandings();
+      ['generale','casa','trasferta'].forEach(k => { document.getElementById(`sm-${k}`).className = 'px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition ' + (standingsMode === k ? 'bg-[#061836] text-white shadow' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'); });
+      const rows = (appData.standings && appData.standings[standingsMode]) || [];
+      document.getElementById('standingsBody').innerHTML = rows.map((r, i) => {
+        const pos = i + 1, isM = r.team === MANFREDONIA;
+        let bar = 'bg-slate-300'; if (pos === 1) bar = 'bg-emerald-500'; else if (pos <= 5) bar = 'bg-sky-500'; else if (pos >= 13 && pos <= 16) bar = 'bg-amber-400'; else if (pos >= 17) bar = 'bg-rose-500';
+        return `<tr class="${isM ? 'bg-sky-100/90 dark:bg-sky-900/35' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} transition"><td class="py-3 px-3 text-center"><span class="inline-flex items-center gap-1.5 font-display font-black text-base"><span class="w-1.5 h-5 rounded-full ${bar}"></span>${pos}</span></td><td class="py-3 px-3"><div class="flex items-center gap-2.5">${getTeamLogo(r.team, 'w-7 h-7 text-[9px]')}<span class="text-xs sm:text-sm ${isM ? 'font-black text-[#061836] dark:text-sky-300' : 'font-bold'}">${r.team}${r.team === 'Nardò' && standingsMode === 'generale' ? ' <span class="text-[10px] text-rose-500">(-2)</span>' : ''}</span></div></td><td class="py-3 px-3 text-center font-display font-black text-lg text-[#0284C7] dark:text-sky-400 bg-sky-50/70 dark:bg-sky-950/40">${r.pt}</td><td class="py-3 px-2 text-center text-xs font-bold text-slate-500">${r.g}</td><td class="py-3 px-2 text-center text-xs font-bold text-emerald-600">${r.v}</td><td class="py-3 px-2 text-center text-xs font-bold text-amber-600">${r.n}</td><td class="py-3 px-2 text-center text-xs font-bold text-rose-500">${r.p}</td><td class="py-3 px-3 text-center text-xs font-semibold text-slate-500">${r.gf}:${r.gs}</td><td class="py-3 px-3 text-center text-xs font-black">${r.dr > 0 ? '+' + r.dr : r.dr}</td></tr>`;
+      }).join('');
+    }
+
+    function setCalendarMode(m) { calendarMode = m; renderCalendar(); }
+    function renderCalendar() {
+      ['ritorno','andata','girone'].forEach(k => { document.getElementById(`cm-${k}`).className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase transition ' + (calendarMode === k ? 'bg-[#061836] text-white shadow' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'); });
+      const wrap = document.getElementById('gironeRoundSelectorWrap'), listEl = document.getElementById('calendarList');
+      if (calendarMode === 'girone') {
+        wrap.classList.remove('hidden'); listEl.className = 'space-y-3';
+        const sel = document.getElementById('gironeRoundSelect');
+        if (!sel.options.length) sel.innerHTML = (appData.gironeSchedule || []).map(r => `<option value="${r.round}">${r.round}ª Giornata (${formatDateIt(r.date)})</option>`).join('');
+        sel.value = String(selectedGironeRound);
+        const r = (appData.gironeSchedule || []).find(x => x.round === selectedGironeRound); if (!r) return;
+        document.getElementById('gironeRoundDate').textContent = `${r.round}ª · ${formatDateIt(r.date)}`;
+        listEl.innerHTML = r.games.map(g => {
+          const isM = g.homeTeam === MANFREDONIA || g.awayTeam === MANFREDONIA, mObj = isM ? (appData.matches || []).find(m => m.round === r.round) : null;
+          return `<div class="neo-card rounded-2xl p-3.5 sm:px-5 flex items-center justify-center relative ${isM ? 'ring-2 ring-sky-400' : ''}"><div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 w-full max-w-2xl"><div class="flex items-center justify-end gap-2 min-w-0"><span class="font-display font-black text-base uppercase truncate ${isM ? 'text-[#0284C7] dark:text-sky-400' : ''}">${g.homeTeam}</span>${getTeamLogo(g.homeTeam, 'w-7 h-7 text-[9px]')}</div><div class="${g.played ? 'score-pill text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'} px-3 py-1 rounded-xl font-display font-black text-lg min-w-[60px] text-center">${g.played ? `${g.homeScore}-${g.awayScore}` : 'VS'}</div><div class="flex items-center justify-start gap-2 min-w-0">${getTeamLogo(g.awayTeam, 'w-7 h-7 text-[9px]')}<span class="font-display font-black text-base uppercase truncate ${isM ? 'text-[#0284C7] dark:text-sky-400' : ''}">${g.awayTeam}</span></div></div>${mObj ? `<button onclick="openMatchModal('${mObj.id}')" class="hidden sm:inline-flex absolute right-4 px-3 py-1.5 rounded-xl bg-[#061836] text-white text-[10px] font-black uppercase">Tabellino</button>` : ''}</div>`;
+        }).join('');
+        return;
+      }
+      wrap.classList.add('hidden'); listEl.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+      const items = (appData.matches || []).filter(m => calendarMode === 'andata' ? m.round <= 17 : m.round >= 18);
+      listEl.innerHTML = items.map(m => renderMatchCardHtml(m)).join('');
+    }
+
+    function setSquadMode(m) { squadMode = m; renderSquad(); }
+    function extractMinutes(str) {
+      if (!str) return [];
+      const mins = [];
+      // Riconosce formati: 60', 90+2', 15' st, 15' s.t., 45+2' pt, 46' pt
+      const re = /(\d{1,3})\s*(?:\+\s*(\d{1,2}))?\s*['’](?:\s*\+\s*(\d{1,2}))?(?:\s*(s\.?\s*t\.?|p\.?\s*t\.?))?/gi;
+      let match;
+      while ((match = re.exec(str)) !== null) {
+        let base = parseInt(match[1], 10);
+        const extra = match[2] ? parseInt(match[2], 10) : (match[3] ? parseInt(match[3], 10) : 0);
+        const half = (match[4] || '').toLowerCase().replace(/[\s.]/g, '');
+        if (half === 'st' && base <= 45) base += 45;
+        let total = base + extra;
+        // Se è recupero del 1° tempo (es. 45+1' oppure 46' pt), resta nel 1° tempo (fascia 31-45'+)
+        if ((base === 45 && extra > 0 && half !== 'st') || (half === 'pt' && total > 45)) {
+          total = 45;
+        }
+        if (!isNaN(total) && total >= 0 && total <= 125) mins.push(total);
+      }
+      return mins;
+    }
+
+    function computeAutoStats() {
+      const buckets = [{ label: "0–15'", gf: 0, gs: 0 },{ label: "16–30'", gf: 0, gs: 0 },{ label: "31–45'+", gf: 0, gs: 0 },{ label: "46–60'", gf: 0, gs: 0 },{ label: "61–75'", gf: 0, gs: 0 },{ label: "76–90'+", gf: 0, gs: 0 }];
+      const bucketIdx = m => m <= 15 ? 0 : m <= 30 ? 1 : m <= 45 ? 2 : m <= 60 ? 3 : m <= 75 ? 4 : 5;
+      let played = 0, gfTot = 0, gsTot = 0, cleanSheets = 0, homeG = 0, homeV = 0, homeN = 0, homeP = 0, homeGF = 0, homeGS = 0, awayG = 0, awayV = 0, awayN = 0, awayP = 0, awayGF = 0, awayGS = 0;
+      let pt1GF = 0, pt1GS = 0, pt2GF = 0, pt2GS = 0, analyzedMatches = 0, leadWin = 0, leadDraw = 0, leadLose = 0, trailWin = 0, trailDraw = 0, trailLose = 0, drawWin = 0, drawDraw = 0, drawLose = 0, firstGoalM = 0, firstGoalO = 0;
+      (appData.matches || []).forEach(m => {
+        if (!m.played || m.homeScore === null || m.awayScore === null) return;
+        played++;
+        const isHome = m.homeTeam === MANFREDONIA, gf = Number(isHome ? m.homeScore : m.awayScore), gs = Number(isHome ? m.awayScore : m.homeScore);
+        gfTot += gf; gsTot += gs; if (gs === 0) cleanSheets++;
+        if (isHome) { homeG++; homeGF += gf; homeGS += gs; if (gf > gs) homeV++; else if (gf === gs) homeN++; else homeP++; }
+        else { awayG++; awayGF += gf; awayGS += gs; if (gf > gs) awayV++; else if (gf === gs) awayN++; else awayP++; }
+        const mMins = extractMinutes(isHome ? m.homeScorers : m.awayScorers), oMins = extractMinutes(isHome ? m.awayScorers : m.homeScorers);
+        if (mMins.length || oMins.length) {
+          analyzedMatches++;
+          mMins.forEach(min => { buckets[bucketIdx(min)].gf++; if (min <= 45) pt1GF++; else pt2GF++; });
+          oMins.forEach(min => { buckets[bucketIdx(min)].gs++; if (min <= 45) pt1GS++; else pt2GS++; });
+          const events = [...mMins.map(min => ({ min, team: 'M' })), ...oMins.map(min => ({ min, team: 'O' }))].sort((a, b) => a.min - b.min);
+          let curM = 0, curO = 0, wasBehind = false, wasAhead = false;
+          events.forEach((ev, idx) => { if (idx === 0) { if (ev.team === 'M') firstGoalM++; else firstGoalO++; } if (ev.team === 'M') curM++; else curO++; if (curO > curM) wasBehind = true; if (curM > curO) wasAhead = true; });
+          if (wasAhead && !wasBehind) { if (gf > gs) leadWin++; else if (gf === gs) leadDraw++; else leadLose++; }
+          else if (wasBehind && !wasAhead) { if (gf > gs) trailWin++; else if (gf === gs) trailDraw++; else trailLose++; }
+          else if (wasAhead && wasBehind) { if (gf > gs) trailWin++; else if (gf === gs) leadDraw++; else leadLose++; }
+          else { if (gf > gs) drawWin++; else if (gf === gs) drawDraw++; else drawLose++; }
+        }
+      });
+      return { buckets, played, gfTot, gsTot, cleanSheets, avgGF: played ? (gfTot / played).toFixed(2) : '0.00', avgGS: played ? (gsTot / played).toFixed(2) : '0.00', home: { g: homeG, v: homeV, n: homeN, p: homeP, gf: homeGF, gs: homeGS }, away: { g: awayG, v: awayV, n: awayN, p: awayP, gf: awayGF, gs: awayGS }, pt1GF, pt1GS, pt2GF, pt2GS, analyzedMatches, leadWin, leadDraw, leadLose, trailWin, trailDraw, trailLose, drawWin, drawDraw, drawLose, firstGoalM, firstGoalO };
+    }
+
+    function renderSquad() {
+      ['rosa','marcatori','statistiche'].forEach(k => { document.getElementById(`sqm-${k}`).className = 'px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition ' + (squadMode === k ? 'bg-[#061836] text-white shadow' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'); });
+      const squad = appData.squad || [], el = document.getElementById('squadContainer');
+      if (squadMode === 'statistiche') {
+        const s = computeAutoStats(), maxVal = Math.max(1, ...s.buckets.map(b => Math.max(b.gf, b.gs)));
+        el.innerHTML = `<div class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="neo-card rounded-2xl p-4 text-center"><p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Clean Sheet</p><p class="font-display font-black text-4xl text-emerald-600 mt-1">${s.cleanSheets}</p><p class="text-[10px] font-bold text-slate-400">su ${s.played} gare</p></div>
+            <div class="neo-card rounded-2xl p-4 text-center"><p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Media Gol Fatti</p><p class="font-display font-black text-4xl text-[#0284C7] dark:text-sky-400 mt-1">${s.avgGF}</p><p class="text-[10px] font-bold text-slate-400">${s.gfTot} totali</p></div>
+            <div class="neo-card rounded-2xl p-4 text-center"><p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Media Gol Subiti</p><p class="font-display font-black text-4xl text-rose-500 mt-1">${s.avgGS}</p><p class="text-[10px] font-bold text-slate-400">${s.gsTot} totali</p></div>
+          </div>
+          <div class="neo-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2"><div><h3 class="font-display font-black text-2xl uppercase">Gol per <span class="text-sky-500">Minuto</span></h3><p class="text-xs text-slate-500">Calcolato in automatico dai marcatori con minuto (${s.analyzedMatches} gare analizzate).</p></div><div class="flex items-center gap-3 text-[11px] font-bold"><span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#0EA5E9]"></span>Fatti</span><span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>Subiti</span></div></div>
+            <div class="space-y-3">${s.buckets.map(b => `<div class="grid grid-cols-[58px_1fr] items-center gap-3"><span class="text-xs font-black text-slate-600 dark:text-slate-300 tabular-nums">${b.label}</span><div class="space-y-1"><div class="flex items-center gap-2"><div class="h-3 rounded-full bg-[#0EA5E9] transition-all" style="width:${Math.max(4,(b.gf/maxVal)*100)}%"></div><span class="text-[11px] font-black text-[#0284C7] dark:text-sky-400">${b.gf}</span></div><div class="flex items-center gap-2"><div class="h-3 rounded-full bg-rose-500 transition-all" style="width:${Math.max(4,(b.gs/maxVal)*100)}%"></div><span class="text-[11px] font-black text-rose-500">${b.gs}</span></div></div></div>`).join('')}</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="neo-card rounded-3xl p-5 space-y-3"><h3 class="font-display font-black text-2xl uppercase">1° Tempo vs <span class="text-sky-500">2° Tempo</span></h3><div class="grid grid-cols-2 gap-3 text-center"><div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-4"><p class="text-[10px] font-black uppercase text-slate-500">1° Tempo (0–45')</p><p class="font-display font-black text-3xl text-[#0284C7] dark:text-sky-400 mt-1">${s.pt1GF} <span class="text-slate-400 text-xl">-</span> <span class="text-rose-500">${s.pt1GS}</span></p></div><div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-4"><p class="text-[10px] font-black uppercase text-slate-500">2° Tempo (46–90'+)</p><p class="font-display font-black text-3xl text-[#0284C7] dark:text-sky-400 mt-1">${s.pt2GF} <span class="text-slate-400 text-xl">-</span> <span class="text-rose-500">${s.pt2GS}</span></p></div></div></div>
+            <div class="neo-card rounded-3xl p-5 space-y-3"><h3 class="font-display font-black text-2xl uppercase">Primo Gol <span class="text-sky-500">Partita</span></h3><div class="grid grid-cols-2 gap-3 text-center"><div class="rounded-2xl bg-sky-50 dark:bg-sky-950/40 p-4"><p class="font-display font-black text-3xl text-[#0284C7] dark:text-sky-400">${s.firstGoalM}</p><p class="text-[10px] font-bold uppercase text-[#0B2D6E] dark:text-sky-300 mt-1">Segna per primo il Manfredonia</p></div><div class="rounded-2xl bg-rose-50 dark:bg-rose-950/40 p-4"><p class="font-display font-black text-3xl text-rose-500">${s.firstGoalO}</p><p class="text-[10px] font-bold uppercase text-rose-700 dark:text-rose-300 mt-1">Segna per primo l'avversario</p></div></div></div>
+          </div>
+          <div class="neo-card rounded-3xl p-5 space-y-4">
+            <div><h3 class="font-display font-black text-2xl uppercase">Andamento <span class="text-sky-500">a 360°</span></h3><p class="text-xs text-slate-500">Tutte le combinazioni da vantaggio, svantaggio e pareggio (${s.analyzedMatches} gare con minuti).</p></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-center">
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-4 space-y-2 border-t-4 border-emerald-500"><p class="text-[11px] font-black uppercase text-emerald-600 dark:text-emerald-400">Passati in Vantaggio</p><div class="grid grid-cols-3 gap-1.5"><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-emerald-600">${s.leadWin}</p><p class="text-[9px] font-bold uppercase text-slate-500">Vinte</p></div><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-amber-500">${s.leadDraw}</p><p class="text-[9px] font-bold uppercase text-slate-500">Pareggiate</p></div><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-rose-500">${s.leadLose}</p><p class="text-[9px] font-bold uppercase text-slate-500">Perse</p></div></div></div>
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-4 space-y-2 border-t-4 border-rose-500"><p class="text-[11px] font-black uppercase text-rose-600 dark:text-rose-400">Andati in Svantaggio</p><div class="grid grid-cols-3 gap-1.5"><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-emerald-600">${s.trailWin}</p><p class="text-[9px] font-bold uppercase text-slate-500">Vinte</p></div><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-amber-500">${s.trailDraw}</p><p class="text-[9px] font-bold uppercase text-slate-500">Pareggiate</p></div><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-rose-500">${s.trailLose}</p><p class="text-[9px] font-bold uppercase text-slate-500">Perse</p></div></div></div>
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-4 space-y-2 border-t-4 border-sky-500"><p class="text-[11px] font-black uppercase text-[#0284C7] dark:text-sky-400">Da 0-0 / Equilibrio</p><div class="grid grid-cols-3 gap-1.5"><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-emerald-600">${s.drawWin}</p><p class="text-[9px] font-bold uppercase text-slate-500">Vinte</p></div><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-amber-500">${s.drawDraw}</p><p class="text-[9px] font-bold uppercase text-slate-500">Pareggiate</p></div><div class="rounded-xl bg-white dark:bg-slate-900 p-2"><p class="font-display font-black text-2xl text-rose-500">${s.drawLose}</p><p class="text-[9px] font-bold uppercase text-slate-500">Perse</p></div></div></div>
+            </div>
+          </div>
+          <div class="neo-card rounded-3xl p-5 space-y-3"><h3 class="font-display font-black text-2xl uppercase">Casa vs <span class="text-sky-500">Trasferta</span></h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-4 flex items-center justify-between"><div><p class="text-[10px] font-black uppercase text-sky-600 dark:text-sky-400">Al Miramare (Casa)</p><p class="font-display font-black text-2xl mt-0.5">${s.home.v}V · ${s.home.n}N · ${s.home.p}P</p></div><span class="px-3 py-1.5 rounded-xl bg-[#061836] text-white font-display font-black text-xl">${s.home.gf}:${s.home.gs}</span></div><div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-4 flex items-center justify-between"><div><p class="text-[10px] font-black uppercase text-slate-500">Fuori Casa (Trasferta)</p><p class="font-display font-black text-2xl mt-0.5">${s.away.v}V · ${s.away.n}N · ${s.away.p}P</p></div><span class="px-3 py-1.5 rounded-xl bg-slate-700 text-white font-display font-black text-xl">${s.away.gf}:${s.away.gs}</span></div></div></div>
+        </div>`;
+        return;
+      }
+      if (squadMode === 'marcatori') {
+        const scorers = squad.filter(p => p.goals > 0).sort((a,b) => b.goals - a.goals || a.pres - b.pres);
+        el.innerHTML = `<div class="neo-card rounded-3xl overflow-hidden divide-y divide-slate-200/60 dark:divide-slate-800">${scorers.map((p, i) => `<div class="p-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl ${i === 0 ? 'bg-amber-400 text-slate-900' : 'bg-[#061836] text-white'} font-display font-black text-xl flex items-center justify-center shadow">${i + 1}</span><div><p class="font-display font-black text-xl uppercase leading-none">${p.name}</p><p class="text-[11px] font-bold text-slate-400 uppercase mt-0.5">${p.role} · ${p.pres} presenze</p></div></div><div class="px-4 py-1.5 rounded-2xl bg-sky-100 dark:bg-sky-900/50 text-[#0B2D6E] dark:text-sky-300 font-display font-black text-2xl">${p.goals} ⚽</div></div>`).join('')}</div>`;
+        return;
+      }
+      const groups = [['Portieri', squad.filter(p => p.role === 'POR')], ['Difensori', squad.filter(p => p.role === 'DIF')], ['Centrocampisti', squad.filter(p => p.role === 'CEN')], ['Attaccanti', squad.filter(p => p.role === 'ATT')]];
+      el.innerHTML = `<div class="space-y-5">` + groups.map(([title, players]) => `<div class="neo-card rounded-3xl p-5 space-y-3"><h3 class="font-display font-black text-2xl uppercase text-[#0284C7] dark:text-sky-400 tracking-wide">${title} <span class="text-slate-400 text-lg">(${players.length})</span></h3><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${players.map(p => `<div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 p-3.5 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2 match-card-hover"><div class="min-w-0"><p class="font-display font-black text-lg uppercase leading-tight truncate">${p.name}</p><p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">${p.pres} pres · ${p.goals} gol</p></div><span class="w-10 h-10 rounded-xl bg-[#061836] text-sky-300 font-display font-black text-xl flex items-center justify-center shrink-0">${p.num ?? '—'}</span></div>`).join('')}</div></div>`).join('') + `</div>`;
+    }
+
+    function openMatchModal(id) {
+      const m = (appData.matches || []).find(x => x.id === id); if (!m) return;
+      const reportText = m.report || [m.starters ? `Titolari: ${m.starters}` : '', m.bench ? `Panchina: ${m.bench}` : '', m.subs ? `Sostituzioni: ${m.subs}` : '', m.yellows ? `Ammoniti: ${m.yellows}` : '', m.reds ? `Espulsi: ${m.reds}` : ''].filter(Boolean).join('\n');
+      document.getElementById('mdRound').textContent = `${m.round}ª Giornata · ${formatDateIt(m.date)}`;
+      document.getElementById('mdTitle').textContent = `${m.homeTeam} vs ${m.awayTeam}`;
+      document.getElementById('mdBody').innerHTML = `<div class="rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 p-5 grid grid-cols-[1fr_auto_1fr] items-start gap-3 text-center"><div class="flex flex-col items-center gap-1.5 min-w-0">${getTeamLogo(m.homeTeam, 'w-14 h-14 text-sm')}<p class="font-display font-black text-lg uppercase leading-tight">${m.homeTeam}</p>${m.homeScorers ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">${m.homeScorers}</p>` : ''}</div><div class="score-pill text-white px-5 py-2 rounded-2xl font-display font-black text-3xl self-center">${m.played ? `${m.homeScore} - ${m.awayScore}` : 'VS'}</div><div class="flex flex-col items-center gap-1.5 min-w-0">${getTeamLogo(m.awayTeam, 'w-14 h-14 text-sm')}<p class="font-display font-black text-lg uppercase leading-tight">${m.awayTeam}</p>${m.awayScorers ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">${m.awayScorers}</p>` : ''}</div></div>${reportText ? `<div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700"><p class="font-display font-black text-lg uppercase text-sky-600 dark:text-sky-400 mb-2">📋 Tabellino</p><p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">${reportText}</p></div>` : `<p class="text-center text-slate-400 text-xs py-2">Tabellino non ancora inserito.</p>`}`;
+      const modal = document.getElementById('matchDetailModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function closeMatchModal() { const modal = document.getElementById('matchDetailModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    document.getElementById('matchDetailModal').addEventListener('click', e => { if (e.target.id === 'matchDetailModal') closeMatchModal(); });
+    document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('donia_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+      document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+    });
+    if (localStorage.getItem('donia_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.getElementById('themeIconMoon').classList.add('hidden');
+      document.getElementById('themeIconSun').classList.remove('hidden');
+    }
+    async function initApp() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && typeof remote === 'object') {
+            appData = { ...DEFAULT_DATA, ...remote, teamLogos: { ...DEFAULT_DATA.teamLogos, ...(remote.teamLogos || {}) }, squad: (remote.squad && remote.squad.length) ? remote.squad : DEFAULT_SQUAD, matches: (remote.matches && remote.matches.length) ? remote.matches : DEFAULT_DATA.matches, gironeSchedule: (remote.gironeSchedule && remote.gironeSchedule.length) ? remote.gironeSchedule : initialSchedule };
+          }
+        }
+      } catch (e) {}
+      recalcStandings(); switchTab('home');
+    }
+    initApp();
+  </script>
+</body>
+</html>
