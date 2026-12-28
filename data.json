@@ -3699,7 +3699,12 @@
       "role": "DIF",
       "num": 78,
       "pres": 1,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "13/03/2008",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p4",
