@@ -3485,7 +3485,894 @@
       "goals": 0
     }
   ],
-  "society": [],
+  "society": [
+    {
+      "id": "soc1",
+      "dept": "Dirigenza",
+      "name": "ROTICE Giovanni",
+      "role": "Patron"
+    },
+    {
+      "id": "soc2",
+      "dept": "Dirigenza",
+      "name": "SVENTURATO Giovanni",
+      "role": "Amministratore Unico"
+    },
+    {
+      "id": "soc3",
+      "dept": "Dirigenza",
+      "name": "D’ERRICO Luca",
+      "role": "Direttore Generale"
+    },
+    {
+      "id": "soc4",
+      "dept": "Dirigenza",
+      "name": "FAMIANO Pietro",
+      "role": "Direttore Tecnico"
+    },
+    {
+      "id": "soc5",
+      "dept": "Dirigenza",
+      "name": "AVV. PENNELLA Grazia",
+      "role": "Responsabile contro abusi, violenze e discriminazioni"
+    },
+    {
+      "id": "soc6",
+      "dept": "Comunicazione",
+      "name": "PALUMBO Matteo",
+      "role": "Responsabile Comunicazione / Addetto Stampa"
+    },
+    {
+      "id": "soc7",
+      "dept": "Comunicazione",
+      "name": "TROIANO Nicola",
+      "role": "Social Media Manager / Grafico"
+    },
+    {
+      "id": "soc8",
+      "dept": "Comunicazione",
+      "name": "MELCARNE Lucia",
+      "role": "Fotografa"
+    },
+    {
+      "id": "soc9",
+      "dept": "Comunicazione",
+      "name": "ARMILLOTTA Diego",
+      "role": "Fotografo"
+    },
+    {
+      "id": "soc10",
+      "dept": "Comunicazione",
+      "name": "CITOLI Vincenzo",
+      "role": "Fotografo"
+    },
+    {
+      "id": "soc11",
+      "dept": "Comunicazione",
+      "name": "COTRUFO Antonio",
+      "role": "VideoMaker"
+    },
+    {
+      "id": "soc12",
+      "dept": "Staff Tecnico",
+      "name": "CIARAMELLA Andrea",
+      "role": "Allenatore 1^ squadra"
+    },
+    {
+      "id": "soc13",
+      "dept": "Staff Tecnico",
+      "name": "RANIA Umberto",
+      "role": "Allenatore in seconda 1^ squadra"
+    },
+    {
+      "id": "soc14",
+      "dept": "Staff Tecnico",
+      "name": "FERRAZZANO Domenico",
+      "role": "Preparatore Atletico"
+    },
+    {
+      "id": "soc15",
+      "dept": "Staff Tecnico",
+      "name": "POLICHETTI Leonardo",
+      "role": "Preparatore Portieri"
+    },
+    {
+      "id": "soc16",
+      "dept": "Staff Tecnico",
+      "name": "ZINGARELLI Gianmarco",
+      "role": "Collaboratore Tecnico"
+    },
+    {
+      "id": "soc17",
+      "dept": "Staff Sanitario",
+      "name": "CIUFFREDA Massimiliano",
+      "role": "Fisioterapista"
+    },
+    {
+      "id": "soc18",
+      "dept": "Staff Sanitario",
+      "name": "TARONNA Michele",
+      "role": "Fisioterapista"
+    },
+    {
+      "id": "soc19",
+      "dept": "Staff Sanitario",
+      "name": "SANTORO Michele",
+      "role": "Medico Sociale"
+    },
+    {
+      "id": "soc20",
+      "dept": "Logistica",
+      "name": "USSATO Giuseppe",
+      "role": "Magazziniere"
+    },
+    {
+      "id": "soc21",
+      "dept": "Logistica",
+      "name": "GATTA Pietro",
+      "role": "Magazziniere"
+    },
+    {
+      "id": "soc22",
+      "dept": "Scuola Calcio",
+      "name": "NUZZIELLO Pasquale",
+      "role": "Responsabile Segreteria"
+    },
+    {
+      "id": "soc23",
+      "dept": "Settore Giovanile",
+      "name": "ROTICE Antonio",
+      "role": "Responsabile"
+    }
+  ],
+  "youth": {
+    "u19": {
+      "lastResult": {
+        "date": "",
+        "time": "",
+        "homeTeam": "Manfredonia",
+        "awayTeam": "",
+        "homeScore": "",
+        "awayScore": ""
+      },
+      "standings": [
+        {
+          "team": "Fidelis Andria",
+          "pt": 24,
+          "g": 12,
+          "v": 7,
+          "n": 3,
+          "p": 2
+        },
+        {
+          "team": "Nardò",
+          "pt": 24,
+          "g": 12,
+          "v": 7,
+          "n": 3,
+          "p": 2
+        },
+        {
+          "team": "Virtus Francavilla",
+          "pt": 23,
+          "g": 12,
+          "v": 7,
+          "n": 2,
+          "p": 3
+        },
+        {
+          "team": "Reggina 1914",
+          "pt": 20,
+          "g": 12,
+          "v": 6,
+          "n": 2,
+          "p": 4
+        },
+        {
+          "team": "Martina Calcio 1947",
+          "pt": 19,
+          "g": 12,
+          "v": 6,
+          "n": 1,
+          "p": 5
+        },
+        {
+          "team": "FBC Gravina",
+          "pt": 18,
+          "g": 12,
+          "v": 5,
+          "n": 3,
+          "p": 4
+        },
+        {
+          "team": "Digiesse PraiaTortora",
+          "pt": 18,
+          "g": 12,
+          "v": 6,
+          "n": 0,
+          "p": 6
+        },
+        {
+          "team": "Bisceglie",
+          "pt": 17,
+          "g": 12,
+          "v": 5,
+          "n": 2,
+          "p": 5
+        },
+        {
+          "team": "Manfredonia Calcio 1932",
+          "pt": 13,
+          "g": 12,
+          "v": 4,
+          "n": 1,
+          "p": 7
+        },
+        {
+          "team": "Sambiase 2023",
+          "pt": 12,
+          "g": 12,
+          "v": 4,
+          "n": 0,
+          "p": 8
+        },
+        {
+          "team": "Brindisi",
+          "pt": 12,
+          "g": 12,
+          "v": 3,
+          "n": 3,
+          "p": 6
+        },
+        {
+          "team": "Vibonese Calcio",
+          "pt": 12,
+          "g": 12,
+          "v": 4,
+          "n": 0,
+          "p": 8
+        },
+        {
+          "team": "Vigor Lamezia Calcio 1919",
+          "pt": 11,
+          "g": 12,
+          "v": 3,
+          "n": 2,
+          "p": 7
+        }
+      ],
+      "squad": [
+        {
+          "name": "Ciccone Domenico",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Trisciuoglio Giuseppe",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Armillotta Tiziano",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "De Palo Andrea",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Di Noia Andrea",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Giordano Gabriele",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Miucci Matteo",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Piccaluga Christian",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Spano Simone",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Tempesta Christian",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Trisorio Luigi",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Anzivino Domenico",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Basta Michele",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Dragano Pasquale",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Gorgoglione Andrea",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "La Contana Antonio",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Pastore Andrea",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Pazienza Matias",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Totaro Antonio",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Ciavarella Pietro",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Facciorusso Andrea",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "La Torre Nicolò",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Ricucci Giuseppe",
+          "role": "ATT",
+          "num": null
+        }
+      ]
+    },
+    "u17": {
+      "lastResult": {
+        "date": "",
+        "time": "",
+        "homeTeam": "Manfredonia",
+        "awayTeam": "",
+        "homeScore": "",
+        "awayScore": ""
+      },
+      "standings": [
+        {
+          "team": "Manfredonia Calcio 1932",
+          "pt": 24,
+          "g": 8,
+          "v": 8,
+          "n": 0,
+          "p": 0
+        },
+        {
+          "team": "Pro Evolution Cerignola",
+          "pt": 18,
+          "g": 8,
+          "v": 6,
+          "n": 0,
+          "p": 2
+        },
+        {
+          "team": "Uniti Per Cerignola",
+          "pt": 8,
+          "g": 8,
+          "v": 2,
+          "n": 2,
+          "p": 4
+        },
+        {
+          "team": "Real Siti",
+          "pt": 5,
+          "g": 8,
+          "v": 1,
+          "n": 2,
+          "p": 5
+        },
+        {
+          "team": "Sant'Onofrio Calcio",
+          "pt": 3,
+          "g": 8,
+          "v": 1,
+          "n": 0,
+          "p": 7
+        }
+      ],
+      "squad": [
+        {
+          "name": "Carnemolla Giuseppe",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Mingerulli Flavio",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Nosci Francesco",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Ciuffreda Matteo",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "De Palo Gabriele",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Falcone Christian",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Paloscia Simone",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Quitadamo Luigi",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Salice Gianluigi",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Stoppiello Lorenzo",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Trigiani Marco",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Zino Diego",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Aloi Brando",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Castriotta Domenico",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Castriotta Gioele",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Facciorusso Michele",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "La Torre Davide",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Paglione Kris",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Rinaldi Gioele",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Russo Angelo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Ciuffreda Davide",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Falciano Vincenzo",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Pacillo Pietro",
+          "role": "ATT",
+          "num": null
+        }
+      ]
+    },
+    "u15": {
+      "lastResult": {
+        "date": "",
+        "time": "",
+        "homeTeam": "Manfredonia",
+        "awayTeam": "",
+        "homeScore": "",
+        "awayScore": ""
+      },
+      "standings": [
+        {
+          "team": "Cosmano Sport",
+          "pt": 30,
+          "g": 10,
+          "v": 10,
+          "n": 0,
+          "p": 0
+        },
+        {
+          "team": "Uniti Per Cerignola",
+          "pt": 20,
+          "g": 10,
+          "v": 6,
+          "n": 2,
+          "p": 2
+        },
+        {
+          "team": "Manfredonia Calcio 1932",
+          "pt": 16,
+          "g": 10,
+          "v": 5,
+          "n": 1,
+          "p": 4
+        },
+        {
+          "team": "Pro Evolution Cerignola",
+          "pt": 13,
+          "g": 10,
+          "v": 4,
+          "n": 1,
+          "p": 5
+        },
+        {
+          "team": "Punto Foggia",
+          "pt": 9,
+          "g": 10,
+          "v": 3,
+          "n": 0,
+          "p": 7
+        },
+        {
+          "team": "Tiquitaca F.C.",
+          "pt": 0,
+          "g": 10,
+          "v": 0,
+          "n": 0,
+          "p": 10
+        }
+      ],
+      "squad": [
+        {
+          "name": "Di Noia Antonio",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Mariucci Andrea",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Cuomo Cristian",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "De Leo Michele",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Di Candia Antonio",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "D’Oria Christian",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Fusco Samuele",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Gatta Luigi",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Guerra Antonio",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Guerra Emanuele",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Castriotta Matteo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Greco Michelangelo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Lauriola Salvatore",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Palumbo Samuel",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Tritto Filippo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Trotta Andrea",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Cassano Cristian",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Gravinese Matteo",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "La Rosa Jacopo",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Totaro Daniel",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Valentino Vincenzo",
+          "role": "ATT",
+          "num": null
+        }
+      ]
+    },
+    "u14": {
+      "lastResult": {
+        "date": "12/12/2026",
+        "time": "15:00",
+        "homeTeam": "Manfredonia",
+        "awayTeam": "Atletico Gargano",
+        "homeScore": "6",
+        "awayScore": "1"
+      },
+      "standings": [
+        {
+          "team": "Manfredonia Calcio 1932",
+          "pt": 30,
+          "g": 10,
+          "v": 10,
+          "n": 0,
+          "p": 0
+        },
+        {
+          "team": "Peschici Calcio",
+          "pt": 19,
+          "g": 10,
+          "v": 6,
+          "n": 1,
+          "p": 3
+        },
+        {
+          "team": "Atletico Vieste",
+          "pt": 16,
+          "g": 10,
+          "v": 5,
+          "n": 1,
+          "p": 4
+        },
+        {
+          "team": "Atletico Apricena",
+          "pt": 11,
+          "g": 10,
+          "v": 3,
+          "n": 2,
+          "p": 5
+        },
+        {
+          "team": "Sant'Onofrio Calcio",
+          "pt": 6,
+          "g": 10,
+          "v": 2,
+          "n": 0,
+          "p": 8
+        },
+        {
+          "team": "Atletico Gargano",
+          "pt": 5,
+          "g": 10,
+          "v": 1,
+          "n": 2,
+          "p": 7
+        }
+      ],
+      "squad": [
+        {
+          "name": "Rizzi Francesco",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Salvemini Salvatore",
+          "role": "POR",
+          "num": null
+        },
+        {
+          "name": "Armiento Carlo",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Bruno Domenico",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "De Vita Michele",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Gagliardi Nicolas",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Lauriola Antonio",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Orlando Nathan",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Valente Gabriel",
+          "role": "DIF",
+          "num": null
+        },
+        {
+          "name": "Di Tullo Nicolo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Esposito Nicola",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Iaconeta Giancarlo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "La Torre Jonathan",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Lauriola Eithan",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Piccoli Jacopo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Robustella Pasquale",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Sacco Michelangelo",
+          "role": "CEN",
+          "num": null
+        },
+        {
+          "name": "Corvino Davide",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Di Martino Christian",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "De Vita Giuseppe",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Farfalletta Eithan",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Palumbo Nicolas",
+          "role": "ATT",
+          "num": null
+        },
+        {
+          "name": "Ricucci Filippo",
+          "role": "ATT",
+          "num": null
+        }
+      ]
+    }
+  },
   "footer": {
     "enabled": true,
     "title": "Manfredonia Calcio 1932",
