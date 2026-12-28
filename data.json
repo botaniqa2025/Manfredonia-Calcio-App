@@ -3959,7 +3959,12 @@
       "role": "ATT",
       "num": 90,
       "pres": 4,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "28/04/2007",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p30",
