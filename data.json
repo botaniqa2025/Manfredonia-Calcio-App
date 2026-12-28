@@ -3484,5 +3484,38 @@
       "pres": 0,
       "goals": 0
     }
-  ]
+  ],
+  "society": [],
+  "footer": {
+    "enabled": true,
+    "title": "Manfredonia Calcio 1932",
+    "socialLinks": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/"
+      },
+      {
+        "label": "WhatsApp",
+        "url": "https://whatsapp.com/"
+      }
+    ],
+    "showPrivacy": true,
+    "privacyText": "Questa applicazione ufficiale del Manfredonia Calcio 1932 non raccoglie dati personali né utilizza cookie di profilazione o tracciamento pubblicitario.\n\nViene utilizzata esclusivamente memoria locale tecnica (localStorage) per salvare la preferenza del tema chiaro/scuro.\n\nTutti i loghi, i marchi e i contenuti appartengono al Manfredonia Calcio 1932 e ai rispettivi aventi diritto.",
+    "creditsEnabled": true,
+    "creditsText": "Created by Nico Troiano",
+    "creditsLinks": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/"
+      }
+    ]
+  }
 }
