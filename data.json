@@ -3764,7 +3764,12 @@
       "role": "DIF",
       "num": 79,
       "pres": 0,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "03/06/2008",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p11",
