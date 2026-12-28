@@ -3946,7 +3946,12 @@
       "role": "CEN",
       "num": 99,
       "pres": 11,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "13/01/1999",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p29",
