@@ -3803,7 +3803,12 @@
       "role": "POR",
       "num": 22,
       "pres": 17,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "06/08/2008",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p15",
