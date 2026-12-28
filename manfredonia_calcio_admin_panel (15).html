@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Manfredonia Calcio App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+
+  <!-- LOGIN PIN -->
+  <div id="pinScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0EA5E9] text-white font-black text-xl flex items-center justify-center shadow">MC</div>
+      <div>
+        <h1 class="text-xl font-black text-[#0B2D6E]">Pannello Admin</h1>
+        <p class="text-xs text-slate-500">Inserisci il PIN per gestire loghi, risultati, tabellini e rosa</p>
+      </div>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN (4 cifre)"
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-black tracking-widest focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      <button onclick="unlockAdmin()" class="w-full py-3 rounded-xl bg-[#123B8E] hover:bg-[#0B2D6E] text-white font-bold text-sm transition">Sblocca Pannello</button>
+      <p id="pinError" class="text-xs text-rose-600 font-bold hidden">PIN errato. Riprova.</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adminApp" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-5 pb-20">
+    <header class="bg-gradient-to-r from-[#0B2D6E] to-[#0EA5E9] text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center font-black text-lg">MC</div>
+        <div>
+          <h1 class="font-black text-lg leading-tight">Pannello Admin — Manfredonia</h1>
+          <p class="text-xs text-sky-100">Modifica dati, loghi e pubblica direttamente su GitHub Pages</p>
+        </div>
+      </div>
+      <a href="index.html" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold self-start sm:self-auto">← Torna all'App</a>
+    </header>
+
+    <!-- MENU -->
+    <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="setSection('live')" id="adm-btn-live" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Live & Home</button>
+        <button onclick="setSection('matches')" id="adm-btn-matches" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Tabellini & Risultati</button>
+        <button onclick="setSection('girone')" id="adm-btn-girone" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Giornate Girone</button>
+        <button onclick="setSection('classifica')" id="adm-btn-classifica" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Classifica</button>
+        <button onclick="setSection('rosa')" id="adm-btn-rosa" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Rosa & Disciplinare</button>
+        <button onclick="setSection('giovanile')" id="adm-btn-giovanile" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Settore Giovanile</button>
+        <button onclick="setSection('societa')" id="adm-btn-societa" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Società</button>
+        <button onclick="setSection('footer')" id="adm-btn-footer" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Footer & Social</button>
+        <button onclick="setSection('loghi')" id="adm-btn-loghi" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">Loghi Squadre</button>
+        <button onclick="setSection('github')" id="adm-btn-github" class="adm-nav px-3 py-2 rounded-xl text-xs font-bold">⚙️ GitHub API</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="pushToGitHub()" id="btnPushGH" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">☁ Pubblica su GitHub</button>
+        <button onclick="exportDataJson()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold">⬇ Scarica JSON</button>
+        <label class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+          ⬆ Importa
+          <input type="file" accept=".json" class="hidden" onchange="importDataJson(event)" />
+        </label>
+        <button onclick="resetAllData()" title="Ripristina dati predefiniti" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold">↺</button>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div id="adminBody" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const ADMIN_PIN = '1406';
+    const STORAGE_KEY = 'manfredonia_admin_data_v3';
+    const GH_CONFIG_KEY = 'manfredonia_gh_api_config_v1';
+    const MANFREDONIA = 'Manfredonia Calcio 1932';
+
+    const ALL_TEAMS = [
+      'Bisceglie','Brindisi','Ebolitana Calcio 1925','FBC Gravina','Fidelis Andria','Francavilla',
+      'Gladiator 1924','Ischia Isolaverde',MANFREDONIA,'Martina Calcio 1947','Melfi 1929','Nardò',
+      'Nocerina Calcio 1910','Palmese 1914','Real Aversa 1925','Real Forio 2014','Turris','Virtus Francavilla'
+    ];
+
+    const DEFAULT_SOCIETY = [
+      { id: 'soc1', dept: 'Dirigenza', name: 'ROTICE Giovanni', role: 'Patron' },
+      { id: 'soc2', dept: 'Dirigenza', name: 'SVENTURATO Giovanni', role: 'Amministratore Unico' },
+      { id: 'soc3', dept: 'Dirigenza', name: 'D’ERRICO Luca', role: 'Direttore Generale' },
+      { id: 'soc4', dept: 'Dirigenza', name: 'FAMIANO Pietro', role: 'Direttore Tecnico' },
+      { id: 'soc5', dept: 'Dirigenza', name: 'AVV. PENNELLA Grazia', role: 'Responsabile contro abusi, violenze e discriminazioni' },
+      { id: 'soc6', dept: 'Comunicazione', name: 'PALUMBO Matteo', role: 'Responsabile Comunicazione / Addetto Stampa' },
+      { id: 'soc7', dept: 'Comunicazione', name: 'TROIANO Nicola', role: 'Social Media Manager / Grafico' },
+      { id: 'soc8', dept: 'Comunicazione', name: 'MELCARNE Lucia', role: 'Fotografa' },
+      { id: 'soc9', dept: 'Comunicazione', name: 'ARMILLOTTA Diego', role: 'Fotografo' },
+      { id: 'soc10', dept: 'Comunicazione', name: 'CITOLI Vincenzo', role: 'Fotografo' },
+      { id: 'soc11', dept: 'Comunicazione', name: 'COTRUFO Antonio', role: 'VideoMaker' },
+      { id: 'soc12', dept: 'Staff Tecnico', name: 'CIARAMELLA Andrea', role: 'Allenatore 1^ squadra' },
+      { id: 'soc13', dept: 'Staff Tecnico', name: 'RANIA Umberto', role: 'Allenatore in seconda 1^ squadra' },
+      { id: 'soc14', dept: 'Staff Tecnico', name: 'FERRAZZANO Domenico', role: 'Preparatore Atletico' },
+      { id: 'soc15', dept: 'Staff Tecnico', name: 'POLICHETTI Leonardo', role: 'Preparatore Portieri' },
+      { id: 'soc16', dept: 'Staff Tecnico', name: 'ZINGARELLI Gianmarco', role: 'Collaboratore Tecnico' },
+      { id: 'soc17', dept: 'Staff Sanitario', name: 'CIUFFREDA Massimiliano', role: 'Fisioterapista' },
+      { id: 'soc18', dept: 'Staff Sanitario', name: 'TARONNA Michele', role: 'Fisioterapista' },
+      { id: 'soc19', dept: 'Staff Sanitario', name: 'SANTORO Michele', role: 'Medico Sociale' },
+      { id: 'soc20', dept: 'Logistica', name: 'USSATO Giuseppe', role: 'Magazziniere' },
+      { id: 'soc21', dept: 'Logistica', name: 'GATTA Pietro', role: 'Magazziniere' },
+      { id: 'soc22', dept: 'Scuola Calcio', name: 'NUZZIELLO Pasquale', role: 'Responsabile Segreteria' },
+      { id: 'soc23', dept: 'Settore Giovanile', name: 'ROTICE Antonio', role: 'Responsabile' }
+    ];
+
+    const SOCIETY_DEPTS = ['Dirigenza', 'Comunicazione', 'Staff Tecnico', 'Staff Sanitario', 'Logistica', 'Scuola Calcio', 'Settore Giovanile'];
+    const YOUTH_CATS = ['u19', 'u17', 'u15', 'u14'];
+    const YOUTH_LABELS = { u19: 'Under 19', u17: 'Under 17', u15: 'Under 15', u14: 'Under 14' };
+
+    const DEFAULT_YOUTH_STANDINGS = {
+      u19: [
+        { team: 'Fidelis Andria', pt: 24, g: 12, v: 7, n: 3, p: 2 },
+        { team: 'Nardò', pt: 24, g: 12, v: 7, n: 3, p: 2 },
+        { team: 'Virtus Francavilla', pt: 23, g: 12, v: 7, n: 2, p: 3 },
+        { team: 'Reggina 1914', pt: 20, g: 12, v: 6, n: 2, p: 4 },
+        { team: 'Martina Calcio 1947', pt: 19, g: 12, v: 6, n: 1, p: 5 },
+        { team: 'FBC Gravina', pt: 18, g: 12, v: 5, n: 3, p: 4 },
+        { team: 'Digiesse PraiaTortora', pt: 18, g: 12, v: 6, n: 0, p: 6 },
+        { team: 'Bisceglie', pt: 17, g: 12, v: 5, n: 2, p: 5 },
+        { team: 'Manfredonia Calcio 1932', pt: 13, g: 12, v: 4, n: 1, p: 7 },
+        { team: 'Sambiase 2023', pt: 12, g: 12, v: 4, n: 0, p: 8 },
+        { team: 'Brindisi', pt: 12, g: 12, v: 3, n: 3, p: 6 },
+        { team: 'Vibonese Calcio', pt: 12, g: 12, v: 4, n: 0, p: 8 },
+        { team: 'Vigor Lamezia Calcio 1919', pt: 11, g: 12, v: 3, n: 2, p: 7 }
+      ],
+      u17: [
+        { team: 'Manfredonia Calcio 1932', pt: 24, g: 8, v: 8, n: 0, p: 0 },
+        { team: 'Pro Evolution Cerignola', pt: 18, g: 8, v: 6, n: 0, p: 2 },
+        { team: 'Uniti Per Cerignola', pt: 8, g: 8, v: 2, n: 2, p: 4 },
+        { team: 'Real Siti', pt: 5, g: 8, v: 1, n: 2, p: 5 },
+        { team: "Sant'Onofrio Calcio", pt: 3, g: 8, v: 1, n: 0, p: 7 }
+      ],
+      u15: [
+        { team: 'Cosmano Sport', pt: 30, g: 10, v: 10, n: 0, p: 0 },
+        { team: 'Uniti Per Cerignola', pt: 20, g: 10, v: 6, n: 2, p: 2 },
+        { team: 'Manfredonia Calcio 1932', pt: 16, g: 10, v: 5, n: 1, p: 4 },
+        { team: 'Pro Evolution Cerignola', pt: 13, g: 10, v: 4, n: 1, p: 5 },
+        { team: 'Punto Foggia', pt: 9, g: 10, v: 3, n: 0, p: 7 },
+        { team: 'Tiquitaca F.C.', pt: 0, g: 10, v: 0, n: 0, p: 10 }
+      ],
+      u14: [
+        { team: 'Manfredonia Calcio 1932', pt: 30, g: 10, v: 10, n: 0, p: 0 },
+        { team: 'Peschici Calcio', pt: 19, g: 10, v: 6, n: 1, p: 3 },
+        { team: 'Atletico Vieste', pt: 16, g: 10, v: 5, n: 1, p: 4 },
+        { team: 'Atletico Apricena', pt: 11, g: 10, v: 3, n: 2, p: 5 },
+        { team: "Sant'Onofrio Calcio", pt: 6, g: 10, v: 2, n: 0, p: 8 },
+        { team: 'Atletico Gargano', pt: 5, g: 10, v: 1, n: 2, p: 7 }
+      ]
+    };
+
+    const DEFAULT_YOUTH_SQUADS = {
+      u14: [
+        // POR
+        { name: 'Rizzi Francesco', role: 'POR', num: null },
+        { name: 'Salvemini Salvatore', role: 'POR', num: null },
+        // DIF
+        { name: 'Armiento Carlo', role: 'DIF', num: null },
+        { name: 'Bruno Domenico', role: 'DIF', num: null },
+        { name: 'De Vita Michele', role: 'DIF', num: null },
+        { name: 'Gagliardi Nicolas', role: 'DIF', num: null },
+        { name: 'Lauriola Antonio', role: 'DIF', num: null },
+        { name: 'Orlando Nathan', role: 'DIF', num: null },
+        { name: 'Valente Gabriel', role: 'DIF', num: null },
+        // CEN
+        { name: 'Di Tullo Nicolo', role: 'CEN', num: null },
+        { name: 'Esposito Nicola', role: 'CEN', num: null },
+        { name: 'Iaconeta Giancarlo', role: 'CEN', num: null },
+        { name: 'La Torre Jonathan', role: 'CEN', num: null },
+        { name: 'Lauriola Eithan', role: 'CEN', num: null },
+        { name: 'Piccoli Jacopo', role: 'CEN', num: null },
+        { name: 'Robustella Pasquale', role: 'CEN', num: null },
+        { name: 'Sacco Michelangelo', role: 'CEN', num: null },
+        // ATT
+        { name: 'Corvino Davide', role: 'ATT', num: null },
+        { name: 'Di Martino Christian', role: 'ATT', num: null },
+        { name: 'De Vita Giuseppe', role: 'ATT', num: null },
+        { name: 'Farfalletta Eithan', role: 'ATT', num: null },
+        { name: 'Palumbo Nicolas', role: 'ATT', num: null },
+        { name: 'Ricucci Filippo', role: 'ATT', num: null }
+      ],
+      u15: [
+        // POR
+        { name: 'Di Noia Antonio', role: 'POR', num: null },
+        { name: 'Mariucci Andrea', role: 'POR', num: null },
+        // DIF
+        { name: 'Cuomo Cristian', role: 'DIF', num: null },
+        { name: 'De Leo Michele', role: 'DIF', num: null },
+        { name: 'Di Candia Antonio', role: 'DIF', num: null },
+        { name: 'D’Oria Christian', role: 'DIF', num: null },
+        { name: 'Fusco Samuele', role: 'DIF', num: null },
+        { name: 'Gatta Luigi', role: 'DIF', num: null },
+        { name: 'Guerra Antonio', role: 'DIF', num: null },
+        { name: 'Guerra Emanuele', role: 'DIF', num: null },
+        // CEN
+        { name: 'Castriotta Matteo', role: 'CEN', num: null },
+        { name: 'Greco Michelangelo', role: 'CEN', num: null },
+        { name: 'Lauriola Salvatore', role: 'CEN', num: null },
+        { name: 'Palumbo Samuel', role: 'CEN', num: null },
+        { name: 'Tritto Filippo', role: 'CEN', num: null },
+        { name: 'Trotta Andrea', role: 'CEN', num: null },
+        // ATT
+        { name: 'Cassano Cristian', role: 'ATT', num: null },
+        { name: 'Gravinese Matteo', role: 'ATT', num: null },
+        { name: 'La Rosa Jacopo', role: 'ATT', num: null },
+        { name: 'Totaro Daniel', role: 'ATT', num: null },
+        { name: 'Valentino Vincenzo', role: 'ATT', num: null }
+      ],
+      u17: [
+        // POR
+        { name: 'Carnemolla Giuseppe', role: 'POR', num: null },
+        { name: 'Mingerulli Flavio', role: 'POR', num: null },
+        { name: 'Nosci Francesco', role: 'POR', num: null },
+        // DIF
+        { name: 'Ciuffreda Matteo', role: 'DIF', num: null },
+        { name: 'De Palo Gabriele', role: 'DIF', num: null },
+        { name: 'Falcone Christian', role: 'DIF', num: null },
+        { name: 'Paloscia Simone', role: 'DIF', num: null },
+        { name: 'Quitadamo Luigi', role: 'DIF', num: null },
+        { name: 'Salice Gianluigi', role: 'DIF', num: null },
+        { name: 'Stoppiello Lorenzo', role: 'DIF', num: null },
+        { name: 'Trigiani Marco', role: 'DIF', num: null },
+        { name: 'Zino Diego', role: 'DIF', num: null },
+        // CEN
+        { name: 'Aloi Brando', role: 'CEN', num: null },
+        { name: 'Castriotta Domenico', role: 'CEN', num: null },
+        { name: 'Castriotta Gioele', role: 'CEN', num: null },
+        { name: 'Facciorusso Michele', role: 'CEN', num: null },
+        { name: 'La Torre Davide', role: 'CEN', num: null },
+        { name: 'Paglione Kris', role: 'CEN', num: null },
+        { name: 'Rinaldi Gioele', role: 'CEN', num: null },
+        { name: 'Russo Angelo', role: 'CEN', num: null },
+        // ATT
+        { name: 'Ciuffreda Davide', role: 'ATT', num: null },
+        { name: 'Falciano Vincenzo', role: 'ATT', num: null },
+        { name: 'Pacillo Pietro', role: 'ATT', num: null }
+      ],
+      u19: [
+        // POR
+        { name: 'Ciccone Domenico', role: 'POR', num: null },
+        { name: 'Trisciuoglio Giuseppe', role: 'POR', num: null },
+        // DIF
+        { name: 'Armillotta Tiziano', role: 'DIF', num: null },
+        { name: 'De Palo Andrea', role: 'DIF', num: null },
+        { name: 'Di Noia Andrea', role: 'DIF', num: null },
+        { name: 'Giordano Gabriele', role: 'DIF', num: null },
+        { name: 'Miucci Matteo', role: 'DIF', num: null },
+        { name: 'Piccaluga Christian', role: 'DIF', num: null },
+        { name: 'Spano Simone', role: 'DIF', num: null },
+        { name: 'Tempesta Christian', role: 'DIF', num: null },
+        { name: 'Trisorio Luigi', role: 'DIF', num: null },
+        // CEN
+        { name: 'Anzivino Domenico', role: 'CEN', num: null },
+        { name: 'Basta Michele', role: 'CEN', num: null },
+        { name: 'Dragano Pasquale', role: 'CEN', num: null },
+        { name: 'Gorgoglione Andrea', role: 'CEN', num: null },
+        { name: 'La Contana Antonio', role: 'CEN', num: null },
+        { name: 'Pastore Andrea', role: 'CEN', num: null },
+        { name: 'Pazienza Matias', role: 'CEN', num: null },
+        { name: 'Totaro Antonio', role: 'CEN', num: null },
+        // ATT
+        { name: 'Ciavarella Pietro', role: 'ATT', num: null },
+        { name: 'Facciorusso Andrea', role: 'ATT', num: null },
+        { name: 'La Torre Nicolò', role: 'ATT', num: null },
+        { name: 'Ricucci Giuseppe', role: 'ATT', num: null }
+      ]
+    };
+
+    function buildDefaultYouth() {
+      const y = {};
+      YOUTH_CATS.forEach(c => {
+        y[c] = {
+          lastResult: { date: '', time: '', homeTeam: 'Manfredonia', awayTeam: '', homeScore: '', awayScore: '' },
+          standings: JSON.parse(JSON.stringify(DEFAULT_YOUTH_STANDINGS[c] || [])),
+          squad: JSON.parse(JSON.stringify(DEFAULT_YOUTH_SQUADS[c] || []))
+        };
+      });
+      return y;
+    }
+
+    const DEFAULT_SQUAD = [
+      // POR
+      { id: 'p13', name: 'Fajt Gabriel', role: 'POR', num: 22, pres: 17, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p31', name: 'Mele Francesco', role: 'POR', num: 12, pres: 0, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p32', name: 'Tedesco Luca', role: 'POR', num: 1, pres: 0, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      // DIF
+      { id: 'p3', name: 'Berardinetti Michelangelo', role: 'DIF', num: 78, pres: 1, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p6', name: 'Carullo Gioacchino', role: 'DIF', num: 21, pres: 10, goals: 1, yellows: 3, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p10', name: 'De Palo Andrea', role: 'DIF', num: 79, pres: 0, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p17', name: 'Gigliotti Guillaume', role: 'DIF', num: 6, pres: 11, goals: 3, yellows: 2, reds: 1, diffidato: false, squalificato: false },
+      { id: 'p33', name: 'Petito Christian', role: 'DIF', num: 28, pres: 9, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p24', name: 'Rondinella Genny', role: 'DIF', num: 27, pres: 16, goals: 0, yellows: 5, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p34', name: 'Rovere Alessandro', role: 'DIF', num: 7, pres: 1, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p30', name: 'Spinelli Michele', role: 'DIF', num: 98, pres: 16, goals: 1, yellows: 6, reds: 0, diffidato: false, squalificato: false },
+      // CEN
+      { id: 'p2', name: 'Barberini Christian', role: 'CEN', num: 16, pres: 2, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p7', name: 'Ceparano Giovanni', role: 'CEN', num: 4, pres: 17, goals: 0, yellows: 3, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p8', name: 'Cicerelli Benito', role: 'CEN', num: 5, pres: 8, goals: 0, yellows: 1, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p11', name: 'Desiato Samuele', role: 'CEN', num: 70, pres: 13, goals: 1, yellows: 1, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p12', name: 'Di Maso Vincenzo Pio', role: 'CEN', num: 17, pres: 15, goals: 0, yellows: 2, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p15', name: 'Giacchino Simone', role: 'CEN', num: 8, pres: 13, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p26', name: 'Sainz-Maza Miguel Angel', role: 'CEN', num: 20, pres: 16, goals: 2, yellows: 1, reds: 1, diffidato: false, squalificato: true },
+      { id: 'p35', name: 'Setola Carmine', role: 'CEN', num: 99, pres: 11, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      // ATT
+      { id: 'p1', name: 'Balba Daniele', role: 'ATT', num: 19, pres: 13, goals: 2, yellows: 3, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p4', name: 'Bilancieri Alessandro', role: 'ATT', num: 77, pres: 6, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p18', name: 'Kapur Miloš', role: 'ATT', num: 9, pres: 14, goals: 1, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p36', name: 'Langianese Francesco', role: 'ATT', num: 79, pres: 0, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p22', name: 'Orlandi Andrea', role: 'ATT', num: 11, pres: 17, goals: 3, yellows: 3, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p27', name: 'Santarpia Antonio', role: 'ATT', num: 10, pres: 17, goals: 7, yellows: 1, reds: 0, diffidato: false, squalificato: false },
+      { id: 'p37', name: 'Spanò Raffaele', role: 'ATT', num: 90, pres: 4, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false }
+    ];
+
+    function getGhConfig() {
+      try {
+        const raw = localStorage.getItem(GH_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            owner: parsed.owner || 'botaniqa2025',
+            repo: parsed.repo || 'Manfredonia-Calcio-App',
+            path: parsed.path || 'data.json',
+            token: parsed.token || ''
+          };
+        }
+      } catch (e) {}
+      return { owner: 'botaniqa2025', repo: 'Manfredonia-Calcio-App', path: 'data.json', token: '' };
+    }
+
+    const GIRONE_ANDATA_BASE = [
+      { round: 1, date: '2026-09-06', games: [['Fidelis Andria','FBC Gravina',1,3],['Nocerina Calcio 1910','Ebolitana Calcio 1925',2,1],['Nardò','Bisceglie',0,2],['Gladiator 1924',MANFREDONIA,2,1],['Real Aversa 1925','Melfi 1929',2,0],['Turris','Martina Calcio 1947',4,3],['Virtus Francavilla','Palmese 1914',3,1],['Francavilla','Ischia Isolaverde',1,0],['Real Forio 2014','Brindisi',4,1]] },
+      { round: 2, date: '2026-09-13', games: [['Bisceglie','Francavilla',2,1],['Martina Calcio 1947','Real Forio 2014',2,0],['Melfi 1929','Virtus Francavilla',0,1],['Palmese 1914','Turris',0,0],['Brindisi','Fidelis Andria',1,0],[MANFREDONIA,'Nocerina Calcio 1910',2,2],['Ebolitana Calcio 1925','Nardò',1,1],['FBC Gravina','Gladiator 1924',3,1],['Ischia Isolaverde','Real Aversa 1925',2,2]] },
+      { round: 3, date: '2026-09-16', games: [['Virtus Francavilla','Brindisi',2,1],['Fidelis Andria',MANFREDONIA,1,1],['Nocerina Calcio 1910','Ischia Isolaverde',3,2],['Turris','FBC Gravina',0,0],['Nardò','Melfi 1929',0,0],['Ebolitana Calcio 1925','Bisceglie',2,1],['Francavilla','Palmese 1914',0,1],['Real Forio 2014','Gladiator 1924',2,1],['Real Aversa 1925','Martina Calcio 1947',1,2]] },
+      { round: 4, date: '2026-09-20', games: [['Martina Calcio 1947','Virtus Francavilla',1,2],['Brindisi','Turris',1,2],['Bisceglie','Nocerina Calcio 1910',3,1],['Gladiator 1924','Fidelis Andria',3,2],[MANFREDONIA,'Ebolitana Calcio 1925',3,0],['Melfi 1929','Francavilla',2,1],['Palmese 1914','Real Aversa 1925',3,4],['FBC Gravina','Real Forio 2014',2,2],['Ischia Isolaverde','Nardò',1,2]] },
+      { round: 5, date: '2026-09-27', games: [['Nardò','Martina Calcio 1947',0,3],['Turris','Fidelis Andria',2,0],['Virtus Francavilla','Gladiator 1924',2,1],['Francavilla','Brindisi',0,1],['Bisceglie','Ischia Isolaverde',3,1],['Ebolitana Calcio 1925','Melfi 1929',1,0],['Nocerina Calcio 1910','Palmese 1914',3,0],['Real Forio 2014',MANFREDONIA,1,2],['Real Aversa 1925','FBC Gravina',1,0]] },
+      { round: 6, date: '2026-10-04', games: [['FBC Gravina','Virtus Francavilla',4,2],[MANFREDONIA,'Bisceglie',1,0],['Martina Calcio 1947','Francavilla',1,0],['Brindisi','Real Aversa 1925',3,0],['Fidelis Andria','Real Forio 2014',2,1],['Gladiator 1924','Turris',1,1],['Ischia Isolaverde','Ebolitana Calcio 1925',1,1],['Melfi 1929','Nocerina Calcio 1910',0,1],['Palmese 1914','Nardò',4,2]] },
+      { round: 7, date: '2026-10-11', games: [['Nocerina Calcio 1910','Brindisi',0,1],['Turris',MANFREDONIA,3,0],['Bisceglie','Palmese 1914',3,2],['Francavilla','Gladiator 1924',1,1],['Nardò','FBC Gravina',1,1],['Ebolitana Calcio 1925','Martina Calcio 1947',0,2],['Ischia Isolaverde','Melfi 1929',3,0],['Real Aversa 1925','Fidelis Andria',0,1],['Virtus Francavilla','Real Forio 2014',2,0]] },
+      { round: 8, date: '2026-10-18', games: [['Martina Calcio 1947','Nocerina Calcio 1910',2,0],['Brindisi','Nardò',2,0],['Fidelis Andria','Virtus Francavilla',2,1],['FBC Gravina','Francavilla',1,1],['Gladiator 1924','Real Aversa 1925',3,3],[MANFREDONIA,'Ischia Isolaverde',2,0],['Real Forio 2014','Turris',1,2],['Palmese 1914','Ebolitana Calcio 1925',2,0],['Melfi 1929','Bisceglie',1,0]] },
+      { round: 9, date: '2026-10-25', games: [['Bisceglie','Brindisi',0,2],['Virtus Francavilla',MANFREDONIA,2,0],['Nardò','Fidelis Andria',1,3],['Nocerina Calcio 1910','Gladiator 1924',1,2],['Real Aversa 1925','Turris',1,1],['Ebolitana Calcio 1925','FBC Gravina',2,2],['Francavilla','Real Forio 2014',2,1],['Ischia Isolaverde','Martina Calcio 1947',1,1],['Melfi 1929','Palmese 1914',2,2]] },
+      { round: 10, date: '2026-11-01', games: [['Martina Calcio 1947','Bisceglie',3,1],['Fidelis Andria','Francavilla',2,0],['Gladiator 1924','Nardò',2,1],['Brindisi','Ebolitana Calcio 1925',2,0],['FBC Gravina','Nocerina Calcio 1910',2,1],[MANFREDONIA,'Melfi 1929',3,0],['Palmese 1914','Ischia Isolaverde',1,2],['Real Forio 2014','Real Aversa 1925',1,1],['Turris','Virtus Francavilla',1,2]] },
+      { round: 11, date: '2026-11-08', games: [['Bisceglie','Gladiator 1924',1,2],['Nardò','Turris',3,1],['Ebolitana Calcio 1925','Fidelis Andria',0,0],['Francavilla','Virtus Francavilla',0,1],['Ischia Isolaverde','FBC Gravina',0,1],['Melfi 1929','Brindisi',2,1],['Nocerina Calcio 1910','Real Forio 2014',1,2],['Palmese 1914','Martina Calcio 1947',2,0],['Real Aversa 1925',MANFREDONIA,0,0]] },
+      { round: 12, date: '2026-11-15', games: [['Fidelis Andria','Nocerina Calcio 1910',1,0],[MANFREDONIA,'Palmese 1914',1,4],['Martina Calcio 1947','Melfi 1929',1,2],['Turris','Francavilla',1,0],['Brindisi','Ischia Isolaverde',1,1],['Gladiator 1924','Ebolitana Calcio 1925',1,0],['FBC Gravina','Bisceglie',2,0],['Real Forio 2014','Nardò',2,2],['Virtus Francavilla','Real Aversa 1925',1,2]] },
+      { round: 13, date: '2026-11-22', games: [['Martina Calcio 1947','Brindisi',1,1],['Nocerina Calcio 1910','Virtus Francavilla',1,1],['Nardò','Real Aversa 1925',0,2],['Bisceglie','Real Forio 2014',4,2],['Ebolitana Calcio 1925','Turris',0,0],['Francavilla',MANFREDONIA,2,3],['Ischia Isolaverde','Fidelis Andria',3,1],['Melfi 1929','Gladiator 1924',0,4],['Palmese 1914','FBC Gravina',4,0]] },
+      { round: 14, date: '2026-11-29', games: [['Fidelis Andria','Bisceglie',1,1],['Virtus Francavilla','Nardò',1,1],['Brindisi','Palmese 1914',0,2],['Turris','Nocerina Calcio 1910',2,2],['Gladiator 1924','Ischia Isolaverde',1,0],['FBC Gravina','Melfi 1929',1,1],[MANFREDONIA,'Martina Calcio 1947',0,2],['Real Forio 2014','Ebolitana Calcio 1925',2,0],['Real Aversa 1925','Francavilla',2,0]] },
+      { round: 15, date: '2026-12-06', games: [['Bisceglie','Turris',1,1],['Brindisi',MANFREDONIA,0,0],['Martina Calcio 1947','FBC Gravina',3,1],['Nardò','Francavilla',1,1],['Nocerina Calcio 1910','Real Aversa 1925',3,1],['Ebolitana Calcio 1925','Virtus Francavilla',1,1],['Ischia Isolaverde','Real Forio 2014',1,1],['Melfi 1929','Fidelis Andria',0,1],['Palmese 1914','Gladiator 1924',1,0]] },
+      { round: 16, date: '2026-12-13', games: [['Fidelis Andria','Martina Calcio 1947',0,3],['Turris','Melfi 1929',1,1],['Virtus Francavilla','Ischia Isolaverde',0,0],['Nardò','Nocerina Calcio 1910',0,2],['Francavilla','Ebolitana Calcio 1925',1,0],['Gladiator 1924','Brindisi',0,0],['FBC Gravina',MANFREDONIA,1,2],['Real Forio 2014','Palmese 1914',2,0],['Real Aversa 1925','Bisceglie',2,2]] },
+      { round: 17, date: '2026-12-20', games: [['Bisceglie','Virtus Francavilla',1,3],['Brindisi','FBC Gravina',1,0],['Martina Calcio 1947','Gladiator 1924',0,1],['Nocerina Calcio 1910','Francavilla',3,2],['Ebolitana Calcio 1925','Real Aversa 1925',0,3],['Ischia Isolaverde','Turris',2,1],[MANFREDONIA,'Nardò',0,1],['Melfi 1929','Real Forio 2014',1,2],['Palmese 1914','Fidelis Andria',2,1]] }
+    ];
+    const RITORNO_DATES = ['2027-01-06','2027-01-10','2027-01-17','2027-01-24','2027-01-31','2027-02-07','2027-02-14','2027-02-21','2027-02-28','2027-03-07','2027-03-21','2027-03-28','2027-04-04','2027-04-11','2027-04-18','2027-04-25','2027-05-02'];
+
+    function mergeYouth(remoteYouth) {
+      const def = buildDefaultYouth();
+      if (!remoteYouth) return def;
+      YOUTH_CATS.forEach(c => {
+        const r = remoteYouth[c];
+        if (r) {
+          def[c] = {
+            lastResult: r.lastResult || def[c].lastResult,
+            standings: (Array.isArray(r.standings) && r.standings.length) ? r.standings : def[c].standings,
+            squad: (Array.isArray(r.squad) && r.squad.length) ? r.squad : def[c].squad
+          };
+        }
+      });
+      return def;
+    }
+
+    function saveGhConfig() {
+      const cfg = {
+        owner: document.getElementById('gh-owner').value.trim() || 'botaniqa2025',
+        repo: document.getElementById('gh-repo').value.trim() || 'Manfredonia-Calcio-App',
+        path: document.getElementById('gh-path').value.trim() || 'data.json',
+        token: document.getElementById('gh-token').value.trim()
+      };
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+      showToast('Configurazione GitHub API salvata!');
+    }
+    async function pushToGitHub(silentIfNoToken = false) {
+      const tokenInput = document.getElementById('gh-token');
+      if (tokenInput && tokenInput.value.trim()) {
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify({
+          owner: (document.getElementById('gh-owner')?.value || 'botaniqa2025').trim(),
+          repo: (document.getElementById('gh-repo')?.value || 'Manfredonia-Calcio-App').trim(),
+          path: (document.getElementById('gh-path')?.value || 'data.json').trim(),
+          token: tokenInput.value.trim()
+        }));
+      }
+      const cfg = getGhConfig();
+      if (!cfg.token) {
+        if (!silentIfNoToken) {
+          showToast('Inserisci prima il GitHub Token in ⚙️ GitHub API!');
+          setSection('github');
+        }
+        return;
+      }
+      const btn = document.getElementById('btnPushGH');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Pubblicando...'; }
+      try {
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+        const getRes = await fetch(apiUrl, { headers: { Authorization: `token ${cfg.token}`, Accept: 'application/vnd.github.v3+json' } });
+        if (!getRes.ok && getRes.status !== 404) {
+          throw new Error(`GET HTTP ${getRes.status}`);
+        }
+        let sha = undefined;
+        if (getRes.ok) { const info = await getRes.json(); sha = info.sha; }
+        const contentStr = JSON.stringify(appData, null, 2);
+        const bytes = new TextEncoder().encode(contentStr);
+        let binary = ''; bytes.forEach(b => binary += String.fromCharCode(b));
+        const contentB64 = btoa(binary);
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { Authorization: `token ${cfg.token}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'Aggiornamento automatico da Pannello Admin', content: contentB64, ...(sha ? { sha } : {}) })
+        });
+        if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
+        showToast('✅ Pubblicato su GitHub! Online in ~30 secondi.');
+      } catch (err) {
+        showToast(`❌ Errore GitHub (${err.message}).`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '☁ Pubblica su GitHub'; }
+      }
+    }
+
+    function buildDefaultData() {
+      const gironeSchedule = [];
+      GIRONE_ANDATA_BASE.forEach(r => gironeSchedule.push({ round: r.round, date: r.date, games: r.games.map(g => ({ homeTeam: g[0], awayTeam: g[1], homeScore: g[2], awayScore: g[3], played: true })) }));
+      GIRONE_ANDATA_BASE.forEach((r, idx) => gironeSchedule.push({ round: r.round + 17, date: RITORNO_DATES[idx], games: r.games.map(g => ({ homeTeam: g[1], awayTeam: g[0], homeScore: null, awayScore: null, played: false })) }));
+      const matches = [];
+      gironeSchedule.forEach(r => {
+        const g = r.games.find(x => x.homeTeam === MANFREDONIA || x.awayTeam === MANFREDONIA);
+        if (g) matches.push({ id: `m${r.round}`, round: r.round, fase: r.round <= 17 ? 'andata' : 'ritorno', date: `${r.date}T14:30:00`, homeTeam: g.homeTeam, awayTeam: g.awayTeam, homeScore: g.homeScore, awayScore: g.awayScore, played: g.played, homeScorers: '', awayScorers: '', report: '' });
+      });
+      return {
+        live: { active: false, title: 'Manfredonia Calcio — Live Match', url: '' },
+        news: [{ id: 'n1', date: '20 DIC 2026', title: 'Chiusura girone di andata: si riparte il 6 gennaio al Miramare', body: 'Il Manfredonia chiude il girone di andata e tornerà in campo il 6 gennaio 2027 per la 18ª giornata contro il Gladiator 1924.' }],
+        teamLogos: Object.fromEntries(ALL_TEAMS.map(t => [t, ''])),
+        gironeSchedule,
+        matches,
+        standings: { generale: [], casa: [], trasferta: [] },
+        squad: JSON.parse(JSON.stringify(DEFAULT_SQUAD)),
+        society: JSON.parse(JSON.stringify(DEFAULT_SOCIETY)),
+        youth: buildDefaultYouth(),
+        footer: {
+          enabled: true,
+          title: 'Manfredonia Calcio 1932',
+          socialLinks: [
+            { label: 'Facebook', url: 'https://www.facebook.com/' },
+            { label: 'Instagram', url: 'https://www.instagram.com/' },
+            { label: 'WhatsApp', url: 'https://whatsapp.com/' },
+            { label: 'Sito Ufficiale', url: 'https://' }
+          ],
+          showPrivacy: true,
+          privacyText: 'Questa applicazione ufficiale del Manfredonia Calcio 1932 non raccoglie dati personali né utilizza cookie di profilazione o tracciamento pubblicitario.\n\nViene utilizzata esclusivamente memoria locale tecnica (localStorage) per salvare la preferenza del tema chiaro/scuro.\n\nTutti i loghi, i marchi e i contenuti appartengono al Manfredonia Calcio 1932 e ai rispettivi aventi diritto.',
+          creditsEnabled: true,
+          creditsText: 'Created by Nico Troiano',
+          creditsLinks: [
+            { label: 'Instagram', url: 'https://www.instagram.com/' },
+            { label: 'Facebook', url: 'https://www.facebook.com/' }
+          ]
+        }
+      };
+    }
+
+    let appData = buildDefaultData();
+    let currentSection = 'live';
+    let selectedMatchId = 'm18';
+    let selectedGironeRound = 18;
+    let selectedYouthCat = 'u19';
+
+    function recalcStandings() {
+      const makeMap = () => {
+        const m = {};
+        ALL_TEAMS.forEach(t => m[t] = { team: t, pt: 0, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, dr: 0 });
+        return m;
+      };
+      const gen = makeMap(), casa = makeMap(), trasf = makeMap();
+      (appData.gironeSchedule || []).forEach(r => {
+        (r.games || []).forEach(g => {
+          if (!g.played || g.homeScore === null || g.awayScore === null) return;
+          const hs = Number(g.homeScore), as = Number(g.awayScore);
+          const apply = (row, gf, gs) => {
+            if (!row) return;
+            row.g++; row.gf += gf; row.gs += gs; row.dr = row.gf - row.gs;
+            if (gf > gs) { row.v++; row.pt += 3; }
+            else if (gf === gs) { row.n++; row.pt += 1; }
+            else { row.p++; }
+          };
+          apply(gen[g.homeTeam], hs, as);
+          apply(gen[g.awayTeam], as, hs);
+          apply(casa[g.homeTeam], hs, as);
+          apply(trasf[g.awayTeam], as, hs);
+        });
+      });
+      if (gen['Nardò']) gen['Nardò'].pt -= 2;
+      if (casa['Nardò']) casa['Nardò'].pt -= 2;
+      if (trasf['Nardò']) trasf['Nardò'].pt -= 2;
+      const sortFn = (x, y) => (y.pt - x.pt) || (y.dr - x.dr) || (y.gf - x.gf);
+      appData.standings.generale = Object.values(gen).sort(sortFn);
+      appData.standings.casa = Object.values(casa).sort(sortFn);
+      appData.standings.trasferta = Object.values(trasf).sort(sortFn);
+    }
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+    }
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = { ...buildDefaultData(), ...parsed, teamLogos: { ...buildDefaultData().teamLogos, ...(parsed.teamLogos || {}) }, youth: mergeYouth(parsed.youth) };
+        }
+      } catch (e) {}
+      if (!appData.standings || !appData.standings.generale || !appData.standings.generale.length) recalcStandings();
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    async function unlockAdmin() {
+      if (document.getElementById('pinInput').value.trim() === ADMIN_PIN) {
+        document.getElementById('pinScreen').classList.add('hidden');
+        document.getElementById('adminApp').classList.remove('hidden');
+        await loadRemoteOrLocal();
+        setSection('live');
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+      }
+    }
+
+    async function loadRemoteOrLocal() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && typeof remote === 'object') {
+            appData = {
+              ...buildDefaultData(),
+              ...remote,
+              teamLogos: { ...buildDefaultData().teamLogos, ...(remote.teamLogos || {}) },
+              squad: (remote.squad && remote.squad.length) ? remote.squad : JSON.parse(JSON.stringify(DEFAULT_SQUAD)),
+              society: (Array.isArray(remote.society) && remote.society.length) ? remote.society : JSON.parse(JSON.stringify(DEFAULT_SOCIETY)),
+              youth: mergeYouth(remote.youth),
+              footer: remote.footer ? { ...buildDefaultData().footer, ...remote.footer } : buildDefaultData().footer,
+              matches: (remote.matches && remote.matches.length) ? remote.matches : buildDefaultData().matches,
+              gironeSchedule: (remote.gironeSchedule && remote.gironeSchedule.length) ? remote.gironeSchedule : buildDefaultData().gironeSchedule
+            };
+            if (!appData.standings || !appData.standings.generale || !appData.standings.generale.length) recalcStandings();
+            saveData();
+            showToast('Dati caricati da data.json!');
+            return;
+          }
+        }
+      } catch (e) {}
+      loadLocal();
+    }
+
+    document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') unlockAdmin(); });
+
+    function setSection(sec) {
+      currentSection = sec;
+      document.querySelectorAll('.adm-nav').forEach(b => {
+        const active = b.id === `adm-btn-${sec}`;
+        b.className = 'adm-nav px-3 py-2 rounded-xl text-xs font-bold transition ' + (active ? 'bg-[#123B8E] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+      renderBody();
+    }
+
+    function renderBody() {
+      const body = document.getElementById('adminBody');
+      if (currentSection === 'github') {
+        const cfg = getGhConfig();
+        body.innerHTML = `
+          <div class="space-y-2">
+            <h2 class="font-black text-base">⚙️ Collegamento GitHub API (Solo Admin)</h2>
+            <p class="text-xs text-slate-500">Inserisci il tuo <b>GitHub Personal Access Token</b> (lo stesso che usi per la diretta). Viene salvato <b>solo sul tuo dispositivo</b> e gli utenti dell'app <b>non devono inserire nulla</b>. Appena premi <b>Salva Live</b> o <b>Aggiungi News</b>, l'app si aggiorna subito su GitHub Pages!</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Owner / Utente GitHub</label><input id="gh-owner" value="${cfg.owner}" class="w-full px-3 py-2 rounded-xl border text-xs bg-white" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Repository</label><input id="gh-repo" value="${cfg.repo}" class="w-full px-3 py-2 rounded-xl border text-xs bg-white" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">File Dati</label><input id="gh-path" value="${cfg.path}" class="w-full px-3 py-2 rounded-xl border text-xs bg-white" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Personal Access Token (ghp_...)</label><input id="gh-token" type="password" value="${cfg.token}" placeholder="Incolla qui la tua chiave API GitHub" class="w-full px-3 py-2 rounded-xl border text-xs bg-white" /></div>
+            <div class="sm:col-span-2 flex flex-wrap gap-2">
+              <button onclick="saveGhConfig()" class="px-4 py-2 rounded-xl bg-[#123B8E] text-white text-xs font-bold">Salva Configurazione API</button>
+              <button onclick="pushToGitHub()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">☁ Testa e Pubblica Ora</button>
+            </div>
+          </div>`;
+      } else if (currentSection === 'live') {
+        body.innerHTML = `
+          <h2 class="font-black text-base">Banner Live & Comunicati Home</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="flex items-center gap-2 text-xs font-bold sm:col-span-2">
+              <input id="liveActive" type="checkbox" ${appData.live?.active ? 'checked' : ''} class="w-4 h-4" /> Attiva Banner LIVE in Home
+            </label>
+            <input id="liveTitle" value="${appData.live?.title || ''}" placeholder="Titolo diretta" class="px-3 py-2 rounded-xl border text-xs bg-white" />
+            <input id="liveUrl" value="${appData.live?.url || ''}" placeholder="https://link-diretta..." class="px-3 py-2 rounded-xl border text-xs bg-white" />
+            <button onclick="saveLive()" class="sm:col-span-2 px-4 py-2 rounded-xl bg-[#123B8E] text-white text-xs font-bold w-fit">Salva Live & Pubblica Subito</button>
+          </div>
+          <div class="space-y-2">
+            <h3 class="font-bold text-sm">Aggiungi News</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="newsDate" placeholder="Es: 06 GEN 2027" class="px-3 py-2 rounded-xl border text-xs bg-white" />
+              <input id="newsTitle" placeholder="Titolo" class="px-3 py-2 rounded-xl border text-xs sm:col-span-2 bg-white" />
+              <textarea id="newsBody" placeholder="Testo..." class="px-3 py-2 rounded-xl border text-xs sm:col-span-3 bg-white" rows="2"></textarea>
+            </div>
+            <button onclick="addNews()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ Aggiungi News & Pubblica Subito</button>
+          </div>
+          <div class="space-y-2 pt-3 border-t border-slate-200">
+            <h3 class="font-bold text-sm">News Pubblicate (${(appData.news || []).length})</h3>
+            <div class="space-y-2.5">
+              ${(appData.news || []).map((n, i) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="nw-date-${i}" value="${(n.date || '').replace(/"/g, '&quot;')}" class="px-2.5 py-1.5 rounded-lg border text-xs bg-white font-bold" />
+                    <input id="nw-title-${i}" value="${(n.title || '').replace(/"/g, '&quot;')}" class="px-2.5 py-1.5 rounded-lg border text-xs sm:col-span-2 bg-white font-bold" />
+                    <textarea id="nw-body-${i}" rows="2" class="px-2.5 py-1.5 rounded-lg border text-xs sm:col-span-3 bg-white">${n.body || ''}</textarea>
+                  </div>
+                  <div class="flex items-center gap-2 justify-end">
+                    <button onclick="saveNews(${i})" class="px-3.5 py-1.5 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+                    <button onclick="deleteNews(${i})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Elimina</button>
+                  </div>
+                </div>`).join('') || '<p class="text-xs text-slate-400">Nessuna news presente.</p>'}
+            </div>
+          </div>`;
+      } else if (currentSection === 'loghi') {
+        body.innerHTML = `
+          <div>
+            <h2 class="font-black text-base">Loghi delle 18 Squadre del Girone H</h2>
+            <p class="text-xs text-slate-500">Incolla il link diretto dell'immagine (.png / .jpg), premi <b>Salva</b> e poi <b>☁ Pubblica su GitHub</b> in alto.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${ALL_TEAMS.map((team, idx) => {
+              const url = (appData.teamLogos && appData.teamLogos[team]) || '';
+              return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                    ${url ? `<img src="${url}" class="w-full h-full object-contain p-0.5" />` : `<span class="text-[10px] font-black text-slate-400">${team.slice(0,2).toUpperCase()}</span>`}
+                  </div>
+                  <div class="flex-1 min-w-0 space-y-1">
+                    <p class="text-xs font-extrabold truncate">${team}</p>
+                    <div class="flex gap-1.5">
+                      <input id="logo-inp-${idx}" value="${url}" placeholder="https://.../logo.png" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+                      <button onclick="saveLogo(${idx}, '${team.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold shrink-0">Salva</button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      } else if (currentSection === 'matches') {
+        const m = appData.matches.find(x => x.id === selectedMatchId) || appData.matches[0];
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h2 class="font-black text-base">Tabellini & Risultati Manfredonia</h2>
+            <select onchange="selectedMatchId=this.value; renderBody()" class="px-3 py-2 rounded-xl border text-xs font-bold">
+              ${appData.matches.map(x => `<option value="${x.id}" ${x.id===m.id?'selected':''}>${x.round}ª · ${x.homeTeam} - ${x.awayTeam}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-2 sm:col-span-2 flex-wrap">
+              <span class="text-xs font-bold">${m.homeTeam}</span>
+              <input id="m-hs" type="number" value="${m.homeScore ?? ''}" class="w-16 px-2 py-1.5 rounded-lg border text-center font-bold text-xs bg-white" />
+              <span class="font-bold">-</span>
+              <input id="m-as" type="number" value="${m.awayScore ?? ''}" class="w-16 px-2 py-1.5 rounded-lg border text-center font-bold text-xs bg-white" />
+              <span class="text-xs font-bold">${m.awayTeam}</span>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Data e Orario partita (per Countdown Home)</label>
+              <input id="m-date" type="datetime-local" value="${(m.date || '').slice(0, 16)}" class="w-full sm:w-auto px-3 py-2 rounded-xl border text-xs bg-white font-bold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Stadio e Città</label>
+              <input id="m-stadium" value="${(m.stadium || (m.homeTeam === MANFREDONIA ? 'Stadio Miramare, Manfredonia' : '')).replace(/"/g, '&quot;')}" placeholder="Es: Stadio Miramare, Manfredonia" class="w-full px-3 py-2 rounded-xl border text-xs bg-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Marcatori ${m.awayTeam}</label>
+              <input id="m-away-scorers" value="${m.awayScorers || ''}" placeholder="Es: 90' Autogoal Orlandi" class="w-full px-3 py-2 rounded-xl border text-xs bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Tabellino completo</label>
+              <textarea id="m-report" rows="5" placeholder="Incolla qui il tabellino completo..." class="w-full px-3 py-2 rounded-xl border text-xs bg-white">${m.report || [m.starters ? 'Titolari: ' + m.starters : '', m.bench ? 'Panchina: ' + m.bench : '', m.subs ? 'Sostituzioni: ' + m.subs : '', m.yellows ? 'Ammoniti: ' + m.yellows : '', m.reds ? 'Espulsi: ' + m.reds : ''].filter(Boolean).join('\n')}</textarea>
+            </div>
+            <button onclick="saveMatch('${m.id}')" class="sm:col-span-2 px-4 py-2 rounded-xl bg-[#123B8E] text-white text-xs font-bold w-fit">Salva Tabellino & Sincronizza Classifica</button>
+          </div>`;
+      } else if (currentSection === 'girone') {
+        const r = appData.gironeSchedule.find(x => x.round === selectedGironeRound) || appData.gironeSchedule[0];
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h2 class="font-black text-base">Risultati Tutte le Giornate Girone H</h2>
+            <select onchange="selectedGironeRound=Number(this.value); renderBody()" class="px-3 py-2 rounded-xl border text-xs font-bold">
+              ${appData.gironeSchedule.map(x => `<option value="${x.round}" ${x.round===r.round?'selected':''}>${x.round}ª Giornata (${x.date})</option>`).join('')}
+            </select>
+          </div>
+          <div class="space-y-2">
+            ${r.games.map((g, idx) => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-xs font-bold flex items-center gap-2">
+                  <span>${g.homeTeam}</span>
+                  <input id="gr-hs-${idx}" type="number" value="${g.homeScore ?? ''}" class="w-12 px-1.5 py-1 rounded border text-center bg-white" />
+                  <span>-</span>
+                  <input id="gr-as-${idx}" type="number" value="${g.awayScore ?? ''}" class="w-12 px-1.5 py-1 rounded border text-center bg-white" />
+                  <span>${g.awayTeam}</span>
+                </div>
+                <button onclick="saveGironeGame(${r.round}, ${idx})" class="px-3 py-1.5 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+              </div>`).join('')}
+          </div>`;
+      } else if (currentSection === 'classifica') {
+        const rows = (appData.standings && appData.standings.generale) || [];
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="font-black text-base">Classifica Generale (Modifica Manuale)</h2>
+              <p class="text-xs text-slate-500">La classifica viene già ricalcolata automaticamente quando salvi un risultato in <b>Giornate Girone</b>. Qui puoi fare correzioni manuali.</p>
+            </div>
+            <button onclick="recalcStandings(); saveData(); renderBody(); showToast('Classifica ricalcolata dai risultati!');" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">↻ Ricalcola da Risultati</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="text-[10px] font-black uppercase text-slate-500 border-b border-slate-200">
+                  <th class="p-2 text-center w-8">#</th>
+                  <th class="p-2 text-left">Squadra</th>
+                  <th class="p-2 text-center">PT</th>
+                  <th class="p-2 text-center">G</th>
+                  <th class="p-2 text-center">V</th>
+                  <th class="p-2 text-center">N</th>
+                  <th class="p-2 text-center">P</th>
+                  <th class="p-2 text-center">GF</th>
+                  <th class="p-2 text-center">GS</th>
+                  <th class="p-2 text-center">Azioni</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/70">
+                ${rows.map((row, i) => `
+                  <tr>
+                    <td class="p-1.5 text-center font-bold">${i + 1}</td>
+                    <td class="p-1.5 font-bold">${row.team}</td>
+                    <td class="p-1.5 text-center"><input id="st-pt-${i}" type="number" value="${row.pt}" class="w-12 px-1 py-1 rounded border text-center font-bold bg-white" /></td>
+                    <td class="p-1.5 text-center"><input id="st-g-${i}" type="number" value="${row.g}" class="w-11 px-1 py-1 rounded border text-center bg-white" /></td>
+                    <td class="p-1.5 text-center"><input id="st-v-${i}" type="number" value="${row.v}" class="w-11 px-1 py-1 rounded border text-center bg-white" /></td>
+                    <td class="p-1.5 text-center"><input id="st-n-${i}" type="number" value="${row.n}" class="w-11 px-1 py-1 rounded border text-center bg-white" /></td>
+                    <td class="p-1.5 text-center"><input id="st-p-${i}" type="number" value="${row.p}" class="w-11 px-1 py-1 rounded border text-center bg-white" /></td>
+                    <td class="p-1.5 text-center"><input id="st-gf-${i}" type="number" value="${row.gf}" class="w-11 px-1 py-1 rounded border text-center bg-white" /></td>
+                    <td class="p-1.5 text-center"><input id="st-gs-${i}" type="number" value="${row.gs}" class="w-11 px-1 py-1 rounded border text-center bg-white" /></td>
+                    <td class="p-1.5 text-center"><button onclick="saveStandingRow(${i})" class="px-2.5 py-1 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold">Salva</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (currentSection === 'rosa') {
+        const squad = appData.squad || [];
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="font-black text-base">Rosa & Disciplinare (${squad.length} giocatori)</h2>
+              <p class="text-xs text-slate-500">Modifica numero di maglia, ruolo, presenze, gol, cartellini e stato diffidato/squalificato.</p>
+            </div>
+            <button onclick="addPlayer()" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ Aggiungi Giocatore</button>
+          </div>
+          <div class="space-y-2.5">
+            ${squad.map(p => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <input id="pl-num-${p.id}" type="number" value="${p.num ?? ''}" placeholder="#" class="w-14 px-2 py-1.5 rounded-lg border text-xs text-center font-black bg-white" title="Numero di maglia" />
+                  <input id="pl-name-${p.id}" value="${(p.name || '').replace(/"/g, '&quot;')}" placeholder="Nome e Cognome" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white" />
+                  <select id="pl-role-${p.id}" class="px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                    ${['POR', 'DIF', 'CEN', 'ATT'].map(r => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap justify-between">
+                  <div class="flex items-center gap-2 flex-wrap text-xs">
+                    <label class="flex items-center gap-1 font-bold">P <input id="pl-pr-${p.id}" type="number" value="${p.pres ?? 0}" class="w-12 px-1 py-1 rounded border text-center bg-white" /></label>
+                    <label class="flex items-center gap-1 font-bold">G <input id="pl-gl-${p.id}" type="number" value="${p.goals ?? 0}" class="w-12 px-1 py-1 rounded border text-center bg-white" /></label>
+                    <label class="flex items-center gap-1 font-bold">🟨 <input id="pl-yl-${p.id}" type="number" value="${p.yellows ?? 0}" class="w-12 px-1 py-1 rounded border text-center bg-white" /></label>
+                    <label class="flex items-center gap-1 font-bold">🟥 <input id="pl-rd-${p.id}" type="number" value="${p.reds ?? 0}" class="w-12 px-1 py-1 rounded border text-center bg-white" /></label>
+                    <label class="flex items-center gap-1 font-bold text-amber-700 cursor-pointer ml-1"><input id="pl-diff-${p.id}" type="checkbox" ${p.diffidato ? 'checked' : ''} class="w-4 h-4" /> Diffidato</label>
+                    <label class="flex items-center gap-1 font-bold text-rose-700 cursor-pointer"><input id="pl-squal-${p.id}" type="checkbox" ${p.squalificato ? 'checked' : ''} class="w-4 h-4" /> Squalificato</label>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="savePlayer('${p.id}')" class="px-3.5 py-1.5 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+                    <button onclick="deletePlayer('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Elimina</button>
+                  </div>
+                </div>
+              </div>`).join('') || '<p class="text-xs text-slate-400">Nessun giocatore inserito.</p>'}
+          </div>`;
+      } else if (currentSection === 'giovanile') {
+        appData.youth = mergeYouth(appData.youth);
+        const y = appData.youth[selectedYouthCat];
+        const lr = y.lastResult || { date: '', time: '', homeTeam: '', awayTeam: '', homeScore: '', awayScore: '' };
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="font-black text-base">Settore Giovanile (Solo Testo)</h2>
+            <div class="flex flex-wrap gap-1.5">
+              ${YOUTH_CATS.map(c => `<button onclick="selectedYouthCat='${c}'; renderBody()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${selectedYouthCat===c?'bg-[#123B8E] text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${YOUTH_LABELS[c]}</button>`).join('')}
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <h3 class="font-bold text-sm">Ultimo Risultato — ${YOUTH_LABELS[selectedYouthCat]}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <input id="ylr-date" value="${lr.date || ''}" placeholder="Data (es. 20/12/2026)" class="px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+              <input id="ylr-time" value="${lr.time || ''}" placeholder="Orario (es. 15:00)" class="px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+              <input id="ylr-ht" value="${lr.homeTeam || ''}" placeholder="Squadra Casa" class="px-2.5 py-1.5 rounded-lg border text-xs bg-white font-bold" />
+              <input id="ylr-at" value="${lr.awayTeam || ''}" placeholder="Squadra Ospite" class="px-2.5 py-1.5 rounded-lg border text-xs bg-white font-bold" />
+              <input id="ylr-hs" type="number" value="${lr.homeScore ?? ''}" placeholder="Gol Casa" class="px-2.5 py-1.5 rounded-lg border text-xs bg-white text-center font-bold" />
+              <input id="ylr-as" type="number" value="${lr.awayScore ?? ''}" placeholder="Gol Ospite" class="px-2.5 py-1.5 rounded-lg border text-xs bg-white text-center font-bold" />
+            </div>
+            <button onclick="saveYouthResult()" class="px-4 py-1.5 rounded-lg bg-[#123B8E] text-white text-xs font-bold">Salva Ultimo Risultato</button>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Classifica — ${YOUTH_LABELS[selectedYouthCat]}</h3><button onclick="addYouthStanding()" class="px-3 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold">+ Aggiungi Squadra</button></div>
+            <div class="space-y-2">
+              ${(y.standings || []).map((r, i) => `
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <input id="yst-tm-${i}" value="${r.team || ''}" placeholder="Squadra" class="flex-1 min-w-[140px] px-2 py-1 rounded border text-xs bg-white font-bold" />
+                  <input id="yst-pt-${i}" type="number" value="${r.pt ?? 0}" placeholder="PT" class="w-12 px-1 py-1 rounded border text-xs bg-white text-center font-bold" />
+                  <input id="yst-g-${i}" type="number" value="${r.g ?? 0}" placeholder="G" class="w-11 px-1 py-1 rounded border text-xs bg-white text-center" />
+                  <input id="yst-v-${i}" type="number" value="${r.v ?? 0}" placeholder="V" class="w-11 px-1 py-1 rounded border text-xs bg-white text-center" />
+                  <input id="yst-n-${i}" type="number" value="${r.n ?? 0}" placeholder="N" class="w-11 px-1 py-1 rounded border text-xs bg-white text-center" />
+                  <input id="yst-p-${i}" type="number" value="${r.p ?? 0}" placeholder="P" class="w-11 px-1 py-1 rounded border text-xs bg-white text-center" />
+                  <button onclick="saveYouthStanding(${i})" class="px-2.5 py-1 rounded bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+                  <button onclick="deleteYouthStanding(${i})" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-bold">Elimina</button>
+                </div>`).join('') || '<p class="text-xs text-slate-400">Nessuna squadra in classifica.</p>'}
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Rosa — ${YOUTH_LABELS[selectedYouthCat]} (${(y.squad || []).length} giocatori)</h3><button onclick="addYouthPlayer()" class="px-3 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold">+ Aggiungi Giocatore</button></div>
+            <div class="space-y-2">
+              ${(y.squad || []).map((p, i) => `
+                <div class="flex items-center gap-2 flex-wrap">
+                  <input id="ypl-num-${i}" type="number" value="${p.num ?? ''}" placeholder="#" class="w-14 px-2 py-1 rounded border text-xs bg-white text-center font-black" title="Numero di maglia" />
+                  <input id="ypl-nm-${i}" value="${(p.name || '').replace(/"/g, '&quot;')}" placeholder="Nome e Cognome" class="flex-1 min-w-[160px] px-2.5 py-1 rounded border text-xs bg-white font-bold" />
+                  <select id="ypl-rl-${i}" class="px-2 py-1 rounded border text-xs bg-white font-bold">
+                    ${['POR', 'DIF', 'CEN', 'ATT'].map(r => `<option value="${r}" ${(p.role || 'CEN').toUpperCase().startsWith(r) ? 'selected' : ''}>${r}</option>`).join('')}
+                  </select>
+                  <button onclick="saveYouthPlayer(${i})" class="px-2.5 py-1 rounded bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+                  <button onclick="deleteYouthPlayer(${i})" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-bold">Elimina</button>
+                </div>`).join('') || '<p class="text-xs text-slate-400">Nessun giocatore inserito.</p>'}
+            </div>
+          </div>`;
+      } else if (currentSection === 'societa') {
+        appData.society = appData.society || [];
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div><h2 class="font-black text-base">Organigramma Società (${appData.society.length} componenti)</h2><p class="text-xs text-slate-500">Seleziona il reparto, aggiungi, modifica o elimina ogni singola persona.</p></div>
+            <button onclick="addSocietyMember()" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ Aggiungi Componente</button>
+          </div>
+          <div class="space-y-2">
+            ${appData.society.map(m => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2 flex-wrap">
+                <select id="soc-dept-${m.id}" class="px-2 py-1.5 rounded-lg border text-xs bg-white font-bold">
+                  ${SOCIETY_DEPTS.map(d => `<option ${((m.dept || 'Dirigenza') === d) ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <input id="soc-name-${m.id}" value="${m.name || ''}" placeholder="Nome e Cognome" class="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white" />
+                <input id="soc-role-${m.id}" value="${m.role || ''}" placeholder="Ruolo" class="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+                <button onclick="saveSocietyMember('${m.id}')" class="px-3.5 py-1.5 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+                <button onclick="deleteSocietyMember('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Elimina</button>
+              </div>`).join('') || '<p class="text-xs text-slate-400">Nessun componente inserito. Clicca «+ Aggiungi Componente».</p>'}
+          </div>`;
+      } else if (currentSection === 'footer') {
+        appData.footer = appData.footer || buildDefaultData().footer;
+        const f = appData.footer;
+        f.socialLinks = f.socialLinks || [];
+        f.creditsLinks = f.creditsLinks || [];
+        body.innerHTML = `
+          <div>
+            <h2 class="font-black text-base">Footer Ufficiale, Social & Note Legali</h2>
+            <p class="text-xs text-slate-500">Controlla al 100% il footer dell'app: puoi nasconderlo, cambiare titolo, link social del Manfredonia, Privacy & Note Legali e crediti.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ft-enabled" type="checkbox" ${f.enabled !== false ? 'checked' : ''} class="w-4 h-4" /> Mostra Footer nell'app</label>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Titolo Footer</label><input id="ft-title" value="${f.title || ''}" class="w-full px-3 py-2 rounded-xl border text-xs bg-white font-bold" /></div>
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ft-privacy-show" type="checkbox" ${f.showPrivacy !== false ? 'checked' : ''} class="w-4 h-4" /> Mostra link «Privacy & Note Legali»</label>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Testo Privacy & Note Legali</label><textarea id="ft-privacy-text" rows="4" class="w-full px-3 py-2 rounded-xl border text-xs bg-white">${f.privacyText || ''}</textarea></div>
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ft-credits-show" type="checkbox" ${f.creditsEnabled !== false ? 'checked' : ''} class="w-4 h-4" /> Mostra riga crediti</label>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Testo Crediti (es. Created by Nico Troiano)</label><input id="ft-credits-text" value="${f.creditsText || ''}" class="w-full px-3 py-2 rounded-xl border text-xs bg-white" /></div>
+            <button onclick="saveFooterSettings()" class="px-4 py-2 rounded-xl bg-[#123B8E] text-white text-xs font-bold">Salva Impostazioni Footer</button>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Canali Social Manfredonia</h3><button onclick="addFooterLink('socialLinks')" class="px-3 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold">+ Aggiungi Link</button></div>
+            ${f.socialLinks.map((l, i) => `
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="ft-soc-lbl-${i}" value="${l.label || ''}" placeholder="Nome (es. Instagram)" class="w-36 px-2.5 py-1.5 rounded-lg border text-xs bg-white font-bold" />
+                <input id="ft-soc-url-${i}" value="${l.url || ''}" placeholder="https://..." class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+                <button onclick="saveFooterLink('socialLinks', ${i})" class="px-3 py-1.5 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+                <button onclick="deleteFooterLink('socialLinks', ${i})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Elimina</button>
+              </div>`).join('')}
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Link Personali (Crediti)</h3><button onclick="addFooterLink('creditsLinks')" class="px-3 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold">+ Aggiungi Link</button></div>
+            ${f.creditsLinks.map((l, i) => `
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="ft-crd-lbl-${i}" value="${l.label || ''}" placeholder="Nome (es. Instagram)" class="w-36 px-2.5 py-1.5 rounded-lg border text-xs bg-white font-bold" />
+                <input id="ft-crd-url-${i}" value="${l.url || ''}" placeholder="https://..." class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+                <button onclick="saveFooterLink('creditsLinks', ${i})" class="px-3 py-1.5 rounded-lg bg-[#123B8E] text-white text-[11px] font-bold">Salva</button>
+                <button onclick="deleteFooterLink('creditsLinks', ${i})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Elimina</button>
+              </div>`).join('')}
+          </div>`;
+      }
+    }
+
+    async function saveLive() {
+      appData.live = { active: document.getElementById('liveActive').checked, title: document.getElementById('liveTitle').value.trim(), url: document.getElementById('liveUrl').value.trim() };
+      saveData(); showToast('Banner Live salvato!'); await pushToGitHub(true);
+    }
+    async function addNews() {
+      const date = document.getElementById('newsDate').value.trim() || 'OGGI';
+      const title = document.getElementById('newsTitle').value.trim();
+      const body = document.getElementById('newsBody').value.trim();
+      if (!title) return;
+      appData.news.unshift({ id: 'n' + Date.now(), date, title, body });
+      saveData(); renderBody(); showToast('News aggiunta!'); await pushToGitHub(true);
+    }
+    async function saveNews(i) {
+      appData.news[i] = {
+        ...appData.news[i],
+        date: document.getElementById(`nw-date-${i}`).value.trim(),
+        title: document.getElementById(`nw-title-${i}`).value.trim(),
+        body: document.getElementById(`nw-body-${i}`).value.trim()
+      };
+      saveData(); showToast('News modificata!'); await pushToGitHub(true);
+    }
+    async function deleteNews(i) {
+      appData.news.splice(i, 1);
+      saveData(); renderBody(); showToast('News eliminata!'); await pushToGitHub(true);
+    }
+    async function saveLogo(idx, team) {
+      appData.teamLogos[team] = document.getElementById(`logo-inp-${idx}`).value.trim();
+      saveData(); renderBody(); showToast(`Logo di ${team} salvato!`);
+      await pushToGitHub(true);
+    }
+    async function saveMatch(id) {
+      const m = appData.matches.find(x => x.id === id);
+      const dt = document.getElementById('m-date')?.value;
+      if (dt) m.date = dt.length === 16 ? dt + ':00' : dt;
+      const stadiumEl = document.getElementById('m-stadium');
+      if (stadiumEl) m.stadium = stadiumEl.value.trim();
+      const hs = document.getElementById('m-hs').value, as = document.getElementById('m-as').value;
+      m.homeScore = hs === '' ? null : Number(hs); m.awayScore = as === '' ? null : Number(as);
+      m.played = (hs !== '' && as !== '');
+      m.homeScorers = document.getElementById('m-home-scorers').value.trim();
+      m.awayScorers = document.getElementById('m-away-scorers').value.trim();
+      m.report = document.getElementById('m-report').value.trim();
+      const r = appData.gironeSchedule.find(x => x.round === m.round);
+      if (r) {
+        if (dt) r.date = dt.slice(0, 10);
+        const g = r.games.find(x => x.homeTeam === m.homeTeam && x.awayTeam === m.awayTeam);
+        if (g) { g.homeScore = m.homeScore; g.awayScore = m.awayScore; g.played = m.played; }
+      }
+      recalcStandings(); saveData(); showToast('Tabellino salvato!');
+      await pushToGitHub(true);
+    }
+    async function saveGironeGame(round, idx) {
+      const r = appData.gironeSchedule.find(x => x.round === round), g = r.games[idx];
+      const hs = document.getElementById(`gr-hs-${idx}`).value, as = document.getElementById(`gr-as-${idx}`).value;
+      g.homeScore = hs === '' ? null : Number(hs); g.awayScore = as === '' ? null : Number(as);
+      g.played = (hs !== '' && as !== '');
+      if (g.homeTeam === MANFREDONIA || g.awayTeam === MANFREDONIA) { const m = appData.matches.find(x => x.round === round); if (m) { m.homeScore = g.homeScore; m.awayScore = g.awayScore; m.played = g.played; } }
+      recalcStandings(); saveData(); showToast(`Risultato ${round}ª giornata salvato!`);
+      await pushToGitHub(true);
+    }
+    async function saveStandingRow(i) {
+      const row = appData.standings.generale[i];
+      row.pt = Number(document.getElementById(`st-pt-${i}`).value); row.g = Number(document.getElementById(`st-g-${i}`).value);
+      row.v = Number(document.getElementById(`st-v-${i}`).value); row.n = Number(document.getElementById(`st-n-${i}`).value);
+      row.p = Number(document.getElementById(`st-p-${i}`).value); row.gf = Number(document.getElementById(`st-gf-${i}`).value);
+      row.gs = Number(document.getElementById(`st-gs-${i}`).value); row.dr = row.gf - row.gs;
+      saveData(); showToast(`Classifica di ${row.team} salvata!`);
+      await pushToGitHub(true);
+    }
+    async function addPlayer() {
+      appData.squad.push({ id: 'p' + Date.now(), name: 'Nuovo Giocatore', role: 'CEN', num: null, pres: 0, goals: 0, yellows: 0, reds: 0, diffidato: false, squalificato: false });
+      saveData(); renderBody(); showToast('Giocatore aggiunto!');
+      await pushToGitHub(true);
+    }
+    async function savePlayer(id) {
+      const p = appData.squad.find(x => x.id === id);
+      const numVal = document.getElementById(`pl-num-${id}`).value;
+      p.name = document.getElementById(`pl-name-${id}`).value.trim(); p.role = document.getElementById(`pl-role-${id}`).value;
+      p.num = numVal === '' ? null : Number(numVal);
+      p.pres = Number(document.getElementById(`pl-pr-${id}`).value); p.goals = Number(document.getElementById(`pl-gl-${id}`).value);
+      p.yellows = Number(document.getElementById(`pl-yl-${id}`).value); p.reds = Number(document.getElementById(`pl-rd-${id}`).value);
+      p.diffidato = document.getElementById(`pl-diff-${id}`).checked; p.squalificato = document.getElementById(`pl-squal-${id}`).checked;
+      saveData(); showToast('Giocatore e disciplinare salvati!');
+      await pushToGitHub(true);
+    }
+    async function deletePlayer(id) {
+      appData.squad = appData.squad.filter(x => x.id !== id); saveData(); renderBody(); showToast('Giocatore eliminato!');
+      await pushToGitHub(true);
+    }
+    async function addSocietyMember() {
+      appData.society = appData.society || [];
+      appData.society.push({ id: 's' + Date.now(), dept: 'Dirigenza', name: 'Nuovo Componente', role: 'Dirigente' });
+      saveData(); renderBody(); showToast('Componente aggiunto!');
+      await pushToGitHub(true);
+    }
+    async function saveSocietyMember(id) {
+      const m = (appData.society || []).find(x => x.id === id); if (!m) return;
+      m.dept = document.getElementById(`soc-dept-${id}`).value;
+      m.name = document.getElementById(`soc-name-${id}`).value.trim();
+      m.role = document.getElementById(`soc-role-${id}`).value.trim();
+      saveData(); showToast('Componente salvato!');
+      await pushToGitHub(true);
+    }
+    async function deleteSocietyMember(id) {
+      appData.society = (appData.society || []).filter(x => x.id !== id);
+      saveData(); renderBody(); showToast('Componente eliminato!');
+      await pushToGitHub(true);
+    }
+    async function saveYouthResult() {
+      appData.youth[selectedYouthCat].lastResult = {
+        date: document.getElementById('ylr-date').value.trim(),
+        time: document.getElementById('ylr-time').value.trim(),
+        homeTeam: document.getElementById('ylr-ht').value.trim(),
+        awayTeam: document.getElementById('ylr-at').value.trim(),
+        homeScore: document.getElementById('ylr-hs').value,
+        awayScore: document.getElementById('ylr-as').value
+      };
+      saveData(); showToast('Risultato giovanili salvato!'); await pushToGitHub(true);
+    }
+    async function addYouthStanding() {
+      appData.youth[selectedYouthCat].standings = appData.youth[selectedYouthCat].standings || [];
+      appData.youth[selectedYouthCat].standings.push({ team: 'Nuova Squadra', pt: 0, g: 0, v: 0, n: 0, p: 0 });
+      saveData(); renderBody(); showToast('Squadra aggiunta!'); await pushToGitHub(true);
+    }
+    async function saveYouthStanding(i) {
+      appData.youth[selectedYouthCat].standings[i] = {
+        team: document.getElementById(`yst-tm-${i}`).value.trim(),
+        pt: Number(document.getElementById(`yst-pt-${i}`).value),
+        g: Number(document.getElementById(`yst-g-${i}`).value),
+        v: Number(document.getElementById(`yst-v-${i}`).value),
+        n: Number(document.getElementById(`yst-n-${i}`).value),
+        p: Number(document.getElementById(`yst-p-${i}`).value)
+      };
+      saveData(); showToast('Classifica giovanili salvata!'); await pushToGitHub(true);
+    }
+    async function deleteYouthStanding(i) {
+      appData.youth[selectedYouthCat].standings.splice(i, 1);
+      saveData(); renderBody(); showToast('Squadra eliminata!'); await pushToGitHub(true);
+    }
+    async function addYouthPlayer() {
+      appData.youth[selectedYouthCat].squad = appData.youth[selectedYouthCat].squad || [];
+      appData.youth[selectedYouthCat].squad.push({ name: 'Nuovo Giocatore', role: 'CEN', num: null });
+      saveData(); renderBody(); showToast('Giocatore aggiunto!'); await pushToGitHub(true);
+    }
+    async function saveYouthPlayer(i) {
+      const numVal = document.getElementById(`ypl-num-${i}`).value;
+      appData.youth[selectedYouthCat].squad[i] = {
+        name: document.getElementById(`ypl-nm-${i}`).value.trim(),
+        role: document.getElementById(`ypl-rl-${i}`).value,
+        num: numVal === '' ? null : Number(numVal)
+      };
+      saveData(); showToast('Giocatore salvato!'); await pushToGitHub(true);
+    }
+    async function deleteYouthPlayer(i) {
+      appData.youth[selectedYouthCat].squad.splice(i, 1);
+      saveData(); renderBody(); showToast('Giocatore eliminato!'); await pushToGitHub(true);
+    }
+    async function saveFooterSettings() {
+      appData.footer = appData.footer || buildDefaultData().footer;
+      appData.footer.enabled = document.getElementById('ft-enabled').checked;
+      appData.footer.title = document.getElementById('ft-title').value.trim();
+      appData.footer.showPrivacy = document.getElementById('ft-privacy-show').checked;
+      appData.footer.privacyText = document.getElementById('ft-privacy-text').value;
+      appData.footer.creditsEnabled = document.getElementById('ft-credits-show').checked;
+      appData.footer.creditsText = document.getElementById('ft-credits-text').value.trim();
+      saveData(); showToast('Footer salvato!');
+      await pushToGitHub(true);
+    }
+    async function addFooterLink(listKey) {
+      appData.footer = appData.footer || buildDefaultData().footer;
+      appData.footer[listKey] = appData.footer[listKey] || [];
+      appData.footer[listKey].push({ label: 'Nuovo Link', url: 'https://' });
+      saveData(); renderBody(); showToast('Link aggiunto!');
+      await pushToGitHub(true);
+    }
+    async function saveFooterLink(listKey, i) {
+      const pfx = listKey === 'socialLinks' ? 'ft-soc' : 'ft-crd';
+      appData.footer[listKey][i] = {
+        label: document.getElementById(`${pfx}-lbl-${i}`).value.trim(),
+        url: document.getElementById(`${pfx}-url-${i}`).value.trim()
+      };
+      saveData(); showToast('Link salvato!');
+      await pushToGitHub(true);
+    }
+    async function deleteFooterLink(listKey, i) {
+      appData.footer[listKey].splice(i, 1);
+      saveData(); renderBody(); showToast('Link eliminato!');
+      await pushToGitHub(true);
+    }
+    function exportDataJson() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'data.json'; a.click(); URL.revokeObjectURL(url);
+      showToast('data.json scaricato!');
+    }
+    function importDataJson(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { try { appData = { ...buildDefaultData(), ...JSON.parse(e.target.result) }; saveData(); renderBody(); showToast('data.json importato!'); } catch (err) { showToast('Errore nel file JSON'); } };
+      reader.readAsText(file);
+    }
+    function resetAllData() { localStorage.removeItem(STORAGE_KEY); appData = buildDefaultData(); recalcStandings(); renderBody(); showToast('Dati predefiniti ripristinati!'); }
+  </script>
+</body>
+</html>
