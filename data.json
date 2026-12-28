@@ -3855,7 +3855,12 @@
       "role": "POR",
       "num": 12,
       "pres": 0,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "28/09/2009",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p22",
