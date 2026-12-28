@@ -3907,7 +3907,12 @@
       "role": "DIF",
       "num": 7,
       "pres": 1,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "08/02/2007",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p26",
