@@ -4127,6 +4127,30 @@
       "role": "Responsabile"
     }
   ],
+  "societyHistory": {
+    "storia": "",
+    "cronistoria": ""
+  },
+  "sponsors": {
+    "enabled": false,
+    "title": "I Nostri Sponsor",
+    "items": []
+  },
+  "info": {
+    "title": "Info & Contatti Ufficiali",
+    "address": "Stadio Miramare, Via dello Sport, Manfredonia (FG)",
+    "emails": [
+      {
+        "label": "Segreteria",
+        "value": "segreteria@manfredoniacalcio1932.com"
+      },
+      {
+        "label": "Comunicazione",
+        "value": "comunicazione@manfredoniacalcio1932.com"
+      }
+    ],
+    "accreditiText": ""
+  },
   "youth": {
     "u19": {
       "lastResult": {
