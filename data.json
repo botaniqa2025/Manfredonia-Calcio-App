@@ -3881,7 +3881,12 @@
       "role": "DIF",
       "num": 28,
       "pres": 9,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "11/06/2007",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p24",
