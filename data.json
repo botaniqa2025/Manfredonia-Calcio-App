@@ -3842,7 +3842,12 @@
       "role": "ATT",
       "num": 79,
       "pres": 0,
-      "goals": 0
+      "goals": 0,
+      "birthDate": "11/10/2008",
+      "yellows": 0,
+      "reds": 0,
+      "diffidato": false,
+      "squalificato": false
     },
     {
       "id": "p21",
