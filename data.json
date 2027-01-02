@@ -2763,7 +2763,14 @@
       "yellows": "",
       "reds": "",
       "starters": "",
-      "bench": ""
+      "bench": "",
+      "stadium": "Stadio Miramare, Manfredonia",
+      "ticketInfo": "",
+      "ticketUrl": "https://www.vivaticket.com/it/ticket/manfredonia-gladiator-1924-ssd/329816",
+      "streamUrl": "",
+      "homeScorers": "",
+      "awayScorers": "",
+      "report": ""
     },
     {
       "id": "m19",
@@ -4553,7 +4560,8 @@
           "role": "ATT",
           "num": null
         }
-      ]
+      ],
+      "phase2Matches": []
     },
     "u15": {
       "lastResult": {
